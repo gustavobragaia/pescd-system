@@ -1,6 +1,4 @@
-// Dados das ofertas e alunos criados pelos testes do secretário. Cada teste
-// cria a própria oferta, com um nome diferente, para não depender dos dados
-// do DataInitializer nem de outros testes.
+// Ofertas e alunos com nomes únicos, criados pelos testes do secretário.
 
 function daysFromToday(days) {
   const date = new Date();
