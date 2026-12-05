@@ -74,7 +74,7 @@ class ProfessorResponsavelServiceDevolucaoTest {
     }
 
     @Test
-    void devolverDocumentacaoSalvaOParecerEMudaOStatus() {
+    void devolverDocumentacaoSalvaOParecerMudaOStatusERegistraNoLog() {
         when(documentationRepository.findByOfferStudent(enrollment)).thenReturn(Optional.of(documentation));
 
         service.returnDocumentation(OFFER_ID, STUDENT_ID, responsavel, form("Falta a assinatura da coordenação."));
@@ -83,14 +83,6 @@ class ProfessorResponsavelServiceDevolucaoTest {
         assertThat(enrollment.getStatus()).isEqualTo(StudentOfferStatus.DOCUMENTACAO_DEVOLVIDA);
         verify(documentationRepository).save(documentation);
         verify(offerStudentRepository).save(enrollment);
-    }
-
-    @Test
-    void devolverDocumentacaoRegistraNoLogDeStatus() {
-        when(documentationRepository.findByOfferStudent(enrollment)).thenReturn(Optional.of(documentation));
-
-        service.returnDocumentation(OFFER_ID, STUDENT_ID, responsavel, form("Documento ilegível."));
-
         ArgumentCaptor<StatusChangeLog> captor = ArgumentCaptor.forClass(StatusChangeLog.class);
         verify(statusChangeLogRepository).save(captor.capture());
         assertThat(captor.getValue().getPreviousStatus()).isEqualTo(StudentOfferStatus.DOCUMENTACAO_ENVIADA);
