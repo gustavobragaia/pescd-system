@@ -220,6 +220,9 @@ public class SecretaryOfferService {
                 student.setRole(UserRole.ALUNO);
                 student.setEnabled(true);
                 student = userRepository.save(student);
+            } else if (student.getRole() != UserRole.ALUNO) {
+                throw new IllegalArgumentException(
+                        "O e-mail " + row.email() + " pertence a um usuário que não é aluno.");
             }
 
             if (enroll(offer, student)) {
