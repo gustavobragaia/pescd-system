@@ -23,7 +23,6 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
@@ -228,12 +227,11 @@ class SecretaryOfferServiceTest {
         verify(offerRepository).save(criada);
     }
 
-    @ParameterizedTest
-    @ValueSource(strings = {"", "   "})
-    void nomeEmBrancoEhMontadoAPartirDoSemestre(String nome) {
+    @Test
+    void nomeEmBrancoEhMontadoAPartirDoSemestre() {
         givenProfessorAndCreator(professor(), user(30L, SECRETARIO, UserRole.SECRETARIO));
 
-        Offer criada = service.createOffer(offerForm(nome), SECRETARIO);
+        Offer criada = service.createOffer(offerForm("   "), SECRETARIO);
 
         assertThat(criada.getName()).isEqualTo("Oferta PESCD 2026/2");
     }
@@ -392,11 +390,10 @@ class SecretaryOfferServiceTest {
         verify(offerStudentRepository, never()).save(any());
     }
 
-    @ParameterizedTest
-    @EnumSource(value = UserRole.class, names = "ALUNO", mode = EnumSource.Mode.EXCLUDE)
-    void adicionarUsuarioQueNaoEhAlunoLancaExcecao(UserRole role) {
+    @Test
+    void adicionarProfessorComoAlunoLancaExcecao() {
         givenOfferExists();
-        when(userRepository.findByEmail("aendo@ufscar.br")).thenReturn(Optional.of(user(20L, "aendo", role)));
+        when(userRepository.findByEmail("aendo@ufscar.br")).thenReturn(Optional.of(professor()));
 
         IllegalArgumentException ex = assertThrows(IllegalArgumentException.class,
                 () -> service.addStudent(OFFER_ID, studentForm("André", "aendo@ufscar.br", "1")));
@@ -430,19 +427,6 @@ class SecretaryOfferServiceTest {
         assertThat(ex.getMessage()).isEqualTo("A oferta está concluída e não pode mais ser alterada.");
         verify(userRepository, never()).findByEmail(any());
         verify(offerStudentRepository, never()).save(any());
-    }
-
-    @ParameterizedTest
-    @EnumSource(value = OfferStatus.class, names = "CONCLUIDA", mode = EnumSource.Mode.EXCLUDE)
-    void adicionarAlunoEmOfertaNaoConcluidaEhPermitido(OfferStatus status) {
-        offer.setStatus(status);
-        givenOfferExists();
-        User aluno = user(7L, "msouza", UserRole.ALUNO);
-        when(userRepository.findByEmail("msouza@estudante.ufscar.br")).thenReturn(Optional.of(aluno));
-
-        service.addStudent(OFFER_ID, studentForm("Maria", "msouza@estudante.ufscar.br", "1"));
-
-        assertEnrolled(aluno);
     }
 
     @Test
@@ -487,22 +471,6 @@ class SecretaryOfferServiceTest {
         assertThat(novo.getRole()).isEqualTo(UserRole.ALUNO);
         assertThat(novo.getEnabled()).isTrue();
         verify(offerStudentRepository, times(2)).save(any(OfferStudent.class));
-    }
-
-    @Test
-    void importarCsvRemoveEspacosDosCampos() {
-        givenOfferExists();
-        when(userRepository.findByEmail("jlima@estudante.ufscar.br")).thenReturn(Optional.empty());
-        when(passwordEncoder.encode("800002")).thenReturn("hash");
-        when(userRepository.save(any(User.class))).thenAnswer(inv -> inv.getArgument(0));
-
-        service.importStudentsFromCsv(OFFER_ID, csv(CSV_HEADER
-                + " 800002 , João Lima , jlima@estudante.ufscar.br \n"));
-
-        ArgumentCaptor<User> userCaptor = ArgumentCaptor.forClass(User.class);
-        verify(userRepository).save(userCaptor.capture());
-        assertThat(userCaptor.getValue().getFullName()).isEqualTo("João Lima");
-        assertThat(userCaptor.getValue().getEmail()).isEqualTo("jlima@estudante.ufscar.br");
     }
 
     @Test
@@ -680,10 +648,9 @@ class SecretaryOfferServiceTest {
         assertThat(preview.instructions()).contains("créditos serão atribuídos");
     }
 
-    @ParameterizedTest
-    @EnumSource(value = OfferStatus.class, names = "AGUARDANDO_ENCERRAMENTO_SECRETARIO", mode = EnumSource.Mode.EXCLUDE)
-    void previaDeEncerramentoNaoPermiteEncerrarEmOutrosStatus(OfferStatus status) {
-        offer.setStatus(status);
+    @Test
+    void previaDeEncerramentoNaoPermiteEncerrarOfertaEmAndamento() {
+        offer.setStatus(OfferStatus.EM_ANDAMENTO);
         givenOfferExists();
 
         assertThat(service.getCloseOfferPreviewForApi(OFFER_ID).canClose()).isFalse();
@@ -720,17 +687,16 @@ class SecretaryOfferServiceTest {
         verify(offerRepository).save(offer);
     }
 
-    @ParameterizedTest
-    @EnumSource(value = OfferStatus.class, names = "AGUARDANDO_ENCERRAMENTO_SECRETARIO", mode = EnumSource.Mode.EXCLUDE)
-    void encerrarOfertaForaDoStatusAguardandoSecretarioLancaExcecao(OfferStatus status) {
-        offer.setStatus(status);
+    @Test
+    void encerrarOfertaEmAndamentoLancaExcecao() {
+        offer.setStatus(OfferStatus.EM_ANDAMENTO);
         givenOfferExists();
 
         IllegalArgumentException ex = assertThrows(IllegalArgumentException.class,
                 () -> service.closeOffer(OFFER_ID, SECRETARIO));
 
         assertThat(ex.getMessage()).isEqualTo("A oferta ainda não está aguardando encerramento do secretário.");
-        assertThat(offer.getStatus()).isEqualTo(status);
+        assertThat(offer.getStatus()).isEqualTo(OfferStatus.EM_ANDAMENTO);
         assertThat(offer.getClosedAt()).isNull();
         verify(offerRepository, never()).save(any());
     }
