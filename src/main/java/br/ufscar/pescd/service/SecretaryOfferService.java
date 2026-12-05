@@ -26,10 +26,6 @@ import org.springframework.web.multipart.MultipartFile;
 import br.ufscar.pescd.entity.StatusChangeLog;
 import br.ufscar.pescd.repository.StatusChangeLogRepository;
 
-import java.io.BufferedReader;
-import java.io.IOException;
-import java.io.InputStreamReader;
-import java.nio.charset.StandardCharsets;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -46,6 +42,7 @@ public class SecretaryOfferService {
     private final PasswordEncoder passwordEncoder;
     private final StatusChangeLogRepository statusChangeLogRepository;
     private final OfferApiMapper offerApiMapper;
+    private final StudentCsvParser csvParser = new StudentCsvParser();
 
     public SecretaryOfferService(
             OfferRepository offerRepository,
@@ -211,59 +208,23 @@ public class SecretaryOfferService {
         Offer offer = getOffer(offerId);
         ensureOfferIsEditable(offer);
 
-        if (file == null || file.isEmpty()) {
-            throw new IllegalArgumentException("Selecione um arquivo CSV.");
-        }
-
         int enrolled = 0;
-        try (BufferedReader reader = new BufferedReader(
-                new InputStreamReader(file.getInputStream(), StandardCharsets.UTF_8))) {
-
-            String line = reader.readLine();
-            if (line == null) {
-                throw new IllegalArgumentException("O arquivo CSV está vazio.");
+        for (StudentCsvParser.StudentCsvRow row : csvParser.parse(file)) {
+            User student = userRepository.findByEmail(row.email()).orElse(null);
+            if (student == null) {
+                student = new User();
+                student.setFullName(row.fullName());
+                student.setEmail(row.email());
+                student.setUsername(row.email());
+                student.setPassword(passwordEncoder.encode(row.ra()));
+                student.setRole(UserRole.ALUNO);
+                student.setEnabled(true);
+                student = userRepository.save(student);
             }
 
-            int lineNumber = 1;
-            while ((line = reader.readLine()) != null) {
-                lineNumber++;
-                if (line.isBlank()) {
-                    continue;
-                }
-
-                String[] columns = line.split(",", -1);
-                if (columns.length < 3) {
-                    throw new IllegalArgumentException(
-                            "Linha " + lineNumber + " inválida: esperado RA,NOME_COMPLETO,EMAIL.");
-                }
-
-                String ra = columns[0].trim();
-                String fullName = columns[1].trim();
-                String email = columns[2].trim();
-
-                if (ra.isEmpty() || fullName.isEmpty() || email.isEmpty()) {
-                    throw new IllegalArgumentException(
-                            "Linha " + lineNumber + " possui campos vazios.");
-                }
-
-                User student = userRepository.findByEmail(email).orElse(null);
-                if (student == null) {
-                    student = new User();
-                    student.setFullName(fullName);
-                    student.setEmail(email);
-                    student.setUsername(email);
-                    student.setPassword(passwordEncoder.encode(ra));
-                    student.setRole(UserRole.ALUNO);
-                    student.setEnabled(true);
-                    student = userRepository.save(student);
-                }
-
-                if (enroll(offer, student)) {
-                    enrolled++;
-                }
+            if (enroll(offer, student)) {
+                enrolled++;
             }
-        } catch (IOException ex) {
-            throw new IllegalArgumentException("Não foi possível ler o arquivo CSV.", ex);
         }
 
         return enrolled;
