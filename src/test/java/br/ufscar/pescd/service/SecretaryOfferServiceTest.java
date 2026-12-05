@@ -619,19 +619,6 @@ class SecretaryOfferServiceTest {
         assertThat(response.offer()).isSameAs(details);
     }
 
-    @Test
-    void inscricaoNovaComecaComStatusNaoEnviado() {
-        givenOfferExists();
-        User aluno = user(7L, "msouza", UserRole.ALUNO);
-        when(userRepository.findByEmail("msouza@estudante.ufscar.br")).thenReturn(Optional.of(aluno));
-
-        service.addStudent(OFFER_ID, studentForm("Maria", "msouza@estudante.ufscar.br", "1"));
-
-        ArgumentCaptor<OfferStudent> captor = ArgumentCaptor.forClass(OfferStudent.class);
-        verify(offerStudentRepository).save(captor.capture());
-        assertThat(captor.getValue().getStatus()).isEqualTo(StudentOfferStatus.NAO_ENVIADO);
-    }
-
     // S.04 - encerrar oferta
 
     @Test
@@ -743,6 +730,7 @@ class SecretaryOfferServiceTest {
         verify(offerStudentRepository).save(captor.capture());
         assertThat(captor.getValue().getOffer()).isSameAs(offer);
         assertThat(captor.getValue().getStudent()).isSameAs(student);
+        assertThat(captor.getValue().getStatus()).isEqualTo(StudentOfferStatus.NAO_ENVIADO);
     }
 
     private static OfferForm offerForm(String name) {
