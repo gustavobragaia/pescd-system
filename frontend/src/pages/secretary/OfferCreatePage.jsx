@@ -61,16 +61,18 @@ export default function OfferCreatePage() {
         <form onSubmit={handleSubmit}>
           <ErrorMessage>{error}</ErrorMessage>
           <div className="form-group">
-            <label>Nome (opcional)</label>
+            <label htmlFor="offer-name">Nome (opcional)</label>
             <input
+              id="offer-name"
               value={form.name}
               onChange={(e) => update('name', e.target.value)}
               placeholder="Gerado a partir do semestre se em branco"
             />
           </div>
           <div className="form-group">
-            <label>Semestre *</label>
+            <label htmlFor="offer-semester">Semestre *</label>
             <input
+              id="offer-semester"
               value={form.semester}
               onChange={(e) => update('semester', e.target.value)}
               placeholder="2026/1"
@@ -79,8 +81,9 @@ export default function OfferCreatePage() {
           </div>
           <div className="form-row">
             <div className="form-group">
-              <label>Início *</label>
+              <label htmlFor="offer-start">Início *</label>
               <input
+                id="offer-start"
                 type="date"
                 value={form.startDate}
                 onChange={(e) => update('startDate', e.target.value)}
@@ -88,8 +91,9 @@ export default function OfferCreatePage() {
               />
             </div>
             <div className="form-group">
-              <label>Fim *</label>
+              <label htmlFor="offer-end">Fim *</label>
               <input
+                id="offer-end"
                 type="date"
                 value={form.endDate}
                 onChange={(e) => update('endDate', e.target.value)}
@@ -98,8 +102,9 @@ export default function OfferCreatePage() {
             </div>
           </div>
           <div className="form-group">
-            <label>Professor responsável *</label>
+            <label htmlFor="offer-professor">Professor responsável *</label>
             <select
+              id="offer-professor"
               value={form.responsibleProfessorId}
               onChange={(e) => update('responsibleProfessorId', e.target.value)}
               required
