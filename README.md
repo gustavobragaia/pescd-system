@@ -83,6 +83,21 @@ Ficam fora da medição as classes sem lógica de negócio:
 - `config/**`: configuração do Spring Security, do OpenAPI e a carga de dados de exemplo;
 - `dto/**` e `entity/**`: classes de dados, com getters, setters e construtores gerados pelo Lombok.
 
+## Testes E2E
+
+Os testes de ponta a ponta usam o [Playwright](https://playwright.dev/) e ficam na
+pasta [`e2e/`](e2e/). Com o PostgreSQL e o SeaweedFS de pé:
+
+```bash
+cd e2e
+npm install
+npx playwright install chromium   # só na primeira vez
+npm test
+```
+
+O Playwright sobe a API e o front se eles ainda não estiverem rodando. O
+[`e2e/README.md`](e2e/README.md) explica a estrutura e os outros comandos.
+
 ## Integração contínua
 
 O workflow [`.github/workflows/ci.yml`](.github/workflows/ci.yml) roda no GitHub
