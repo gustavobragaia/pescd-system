@@ -1,6 +1,7 @@
 # PESCD System
 
 [![CI](https://github.com/gustavobragaia/pescd-system/actions/workflows/ci.yml/badge.svg)](https://github.com/gustavobragaia/pescd-system/actions/workflows/ci.yml)
+[![Quality Gate Status](https://sonarcloud.io/api/project_badges/measure?project=pescd-system&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=pescd-system)
 
 Este é um fork do repositório do sistema PESCD: [lucasmd30/pescd-system](https://github.com/lucasmd30/pescd-system/), originalmente desenvolvido no contexto da disciplina de Desenvolvimento de Software para Web 1 (2026/1 - prof. André T. Endo). 
 
