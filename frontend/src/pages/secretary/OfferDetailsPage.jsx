@@ -58,7 +58,9 @@ export default function OfferDetailsPage() {
   async function closeOffer() {
     setError(''); setMessage(''); setBusy(true);
     try {
-      await api.post(`${base}/close`, {});
+      const preview = await api.get(`${base}/close`);
+      if (!window.confirm(preview.instructions)) return;
+      await api.post(`${base}/close`, { confirm: true });
       setMessage('Oferta encerrada com sucesso.');
       load();
     } catch (err) {
@@ -92,9 +94,11 @@ export default function OfferDetailsPage() {
             <StatusBadge label={offer.statusLabel} />{' '}
             <span className="muted">Responsável: {offer.responsibleProfessor?.fullName || '—'}</span>
           </div>
-          <button className="btn btn-danger btn-sm" onClick={closeOffer} disabled={busy}>
-            Encerrar oferta
-          </button>
+          {offer.status === 'AGUARDANDO_ENCERRAMENTO_SECRETARIO' && (
+            <button className="btn btn-danger btn-sm" onClick={closeOffer} disabled={busy}>
+              Encerrar oferta
+            </button>
+          )}
         </div>
       </div>
 
