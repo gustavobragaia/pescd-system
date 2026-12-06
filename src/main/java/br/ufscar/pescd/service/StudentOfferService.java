@@ -169,7 +169,9 @@ public class StudentOfferService {
     public void submitDocumentation(Long offerStudentId, String username, DocumentationForm form) {
         OfferStudent enrollment = getEnrollment(offerStudentId, username);
         requireOfferInProgress(enrollment);
-        requireStatus(enrollment, StudentOfferStatus.NAO_ENVIADO);
+        if (enrollment.getStatus() != StudentOfferStatus.DOCUMENTACAO_DEVOLVIDA) {
+            requireStatus(enrollment, StudentOfferStatus.NAO_ENVIADO);
+        }
 
         byte[] content = readPdf(form.getFile());
 
@@ -177,6 +179,7 @@ public class StudentOfferService {
                 .orElseGet(Documentation::new);
         storageService.delete(documentation.getFileFid());
         documentation.setOfferStudent(enrollment);
+        documentation.setResponsavelParecer(null);
         documentation.setInstitutionName(form.getInstitutionName());
         documentation.setDisciplineName(form.getDisciplineName());
         documentation.setDisciplineCourse(form.getDisciplineCourse());
