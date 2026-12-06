@@ -37,7 +37,42 @@ _A preencher pelo integrante._
 
 #### Caio Miyaji
 
-_A preencher pelo integrante._
+Usei o Claude Code (Claude Opus 5.5) como agente, com acesso ao repositório
+clonado, à minha conta do GitHub e a um navegador, nas seguintes frentes:
+
+- **Execução das tarefas a partir do plano do grupo.** Passei para a LLM o
+  plano com a divisão dos bullets H a Q e pedi que ela fizesse a minha parte:
+  testes de unidade do secretário (H), E2E de V.01 e S.01 a S.04 (I), testes
+  manuais de S.* (J), SonarCloud (M), Mud4 (N-4) e O-2, P-2 e Q-2. Pedi também
+  que ela me avisasse do que dependia de mim ou de outro integrante, como o
+  token do SonarCloud.
+- **Código feito em conjunto.** A LLM escreveu o código e os testes, e eu
+  acompanhei cada passo, revisei os diffs e pedi ajustes. Um pedido que fiz
+  várias vezes foi deixar tudo o mais simples possível; depois de uma revisão
+  completa, por exemplo, os testes com `@EnumSource` de um caso só viraram
+  `@Test` comuns. Todos os testes foram rodados localmente e no CI antes de
+  cada PR.
+- **Encontrar bugs e sugerir mudanças.** A LLM comparou o código com as regras
+  do `REQUISITOS.md` e achou o bug da importação de CSV que matriculava quem
+  não é aluno (S.02), que virou o Q-2, e sugeriu a extração da leitura do CSV
+  para uma classe própria (P-2). O bug do encerramento da oferta pelo
+  secretário (S.04) apareceu quando ela escreveu o teste E2E: o teste falhou
+  antes da correção, e só depois a tela foi corrigida.
+- **Medição da cobertura.** Usei o JaCoCo configurado pelo Lucas
+  (`./mvnw verify`, relatório em `target/site/jacoco/`). As cinco classes do
+  meu H (`SecretaryOfferService`, `OfferService` e os três controllers)
+  ficaram com 100% de linhas e de desvios.
+- **Configuração do ambiente e do SonarCloud.** O agente instalou o Docker
+  Desktop na minha máquina para subir o PostgreSQL e o SeaweedFS, e, pelo
+  navegador, criou a organização e o projeto no SonarCloud e trocou o perfil de
+  regras de Java para o "Sonar way comprehensive". O token não passou pela
+  LLM: eu o gero e mando só ao Gustavo, que cadastra o secret no repositório.
+- **Evidências e documentação.** Os testes manuais de S.*
+  (`docs/testes-manuais/s.md`) foram executados com o agente operando o
+  navegador, a partir dos casos definidos, e tirando os prints. Ela também
+  ajudou a redigir as descrições das issues e dos PRs, as issues de bug e os
+  relatórios de estudo que usei para me preparar para a apresentação (estes
+  fora do repositório).
 
 #### Gustavo Bragaia
 
