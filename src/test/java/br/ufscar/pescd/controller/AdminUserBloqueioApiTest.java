@@ -2,6 +2,7 @@ package br.ufscar.pescd.controller;
 
 import br.ufscar.pescd.dto.ApiErrorResponse;
 import br.ufscar.pescd.dto.PublicUserResponse;
+import br.ufscar.pescd.dto.UserForm;
 import br.ufscar.pescd.service.UserService;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -56,6 +57,32 @@ class AdminUserBloqueioApiTest {
         assertThat(response.getBody()).isNotNull();
         assertThat(response.getBody().message()).isEqualTo("Usuário bloqueado. Procure o administrador.");
         assertThat(response.getBody().path()).isEqualTo("/api/auth/login");
+    }
+
+    @Test
+    void findByIdRetornaUsuarioSolicitado() {
+        PublicUserResponse usuario = response(true);
+        when(userService.findPublicById(5L)).thenReturn(usuario);
+
+        assertThat(controller.findById(5L)).isSameAs(usuario);
+    }
+
+    @Test
+    void updateDefineIdERetornaUsuarioAtualizado() {
+        UserForm form = new UserForm();
+        PublicUserResponse atualizado = response(true);
+        when(userService.updateFromApi(form)).thenReturn(atualizado);
+
+        assertThat(controller.update(5L, form)).isSameAs(atualizado);
+        assertThat(form.getId()).isEqualTo(5L);
+    }
+
+    @Test
+    void deleteRepassaUsuarioLogadoERetorna204() {
+        ResponseEntity<Void> response = controller.delete(5L, ADMIN);
+
+        org.mockito.Mockito.verify(userService).delete(5L, "admin");
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.NO_CONTENT);
     }
 
     private static PublicUserResponse response(boolean enabled) {
