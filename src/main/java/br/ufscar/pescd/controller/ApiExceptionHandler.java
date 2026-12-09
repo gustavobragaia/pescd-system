@@ -37,7 +37,9 @@ public class ApiExceptionHandler {
 
         return ResponseEntity.badRequest().body(buildResponse(
                 HttpStatus.BAD_REQUEST,
-                "Validation failed.",
+                validationErrors.isEmpty()
+                        ? "Dados inválidos na requisição."
+                        : validationErrors.values().stream().distinct().findFirst().orElse("Dados inválidos na requisição."),
                 request,
                 validationErrors
         ));

@@ -56,9 +56,12 @@ export default function OfferDetailsPage() {
   }
 
   async function closeOffer() {
+    if (!window.confirm('Confirmar o encerramento desta oferta? Os créditos serão atribuídos aos alunos e a oferta será concluída.')) {
+      return;
+    }
     setError(''); setMessage(''); setBusy(true);
     try {
-      await api.post(`${base}/close`, {});
+      await api.post(`${base}/close`, { confirm: true });
       setMessage('Oferta encerrada com sucesso.');
       load();
     } catch (err) {
@@ -92,9 +95,11 @@ export default function OfferDetailsPage() {
             <StatusBadge label={offer.statusLabel} />{' '}
             <span className="muted">Responsável: {offer.responsibleProfessor?.fullName || '—'}</span>
           </div>
-          <button className="btn btn-danger btn-sm" onClick={closeOffer} disabled={busy}>
-            Encerrar oferta
-          </button>
+          {offer.status === 'AGUARDANDO_ENCERRAMENTO_SECRETARIO' && (
+            <button className="btn btn-danger btn-sm" onClick={closeOffer} disabled={busy}>
+              Encerrar oferta
+            </button>
+          )}
         </div>
       </div>
 
