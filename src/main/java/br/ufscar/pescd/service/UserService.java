@@ -132,24 +132,25 @@ public class UserService {
     @Transactional
     public void delete(Long id, String loggedUsername) {
         User user = findById(id);
-
-        if (user.getUsername().equals(loggedUsername)) {
-            throw new IllegalArgumentException("Você não pode remover seu próprio usuário.");
-        }
-
+        ensureNotCurrentUser(user, loggedUsername, "remover");
         userRepository.delete(user);
     }
 
     @Transactional
     public PublicUserResponse updateEnabled(Long id, boolean enabled, String loggedUsername) {
         User user = findById(id);
-
-        if (user.getUsername().equals(loggedUsername)) {
-            throw new IllegalArgumentException("Você não pode bloquear ou desbloquear seu próprio usuário.");
-        }
+        ensureNotCurrentUser(user, loggedUsername, "bloquear ou desbloquear");
 
         user.setEnabled(enabled);
         return toPublicResponse(userRepository.save(user));
+    }
+
+    private void ensureNotCurrentUser(User user, String loggedUsername, String operation) {
+        if (user.getUsername().equals(loggedUsername)) {
+            throw new IllegalArgumentException(
+                    "Você não pode " + operation + " seu próprio usuário."
+            );
+        }
     }
 
     private void applyForm(User user, UserForm form, boolean creating) {
