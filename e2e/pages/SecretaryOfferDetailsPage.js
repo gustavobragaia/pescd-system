@@ -6,6 +6,7 @@ export class SecretaryOfferDetailsPage extends BasePage {
     this.title = page.getByRole('heading', { level: 1 });
     this.offerSummary = page.locator('.card').first();
     this.noStudentsMessage = page.getByText('Nenhum aluno inscrito ainda.');
+    this.closeOfferButton = page.getByRole('button', { name: 'Encerrar oferta' });
 
     this.fullNameInput = page.getByLabel('Nome completo');
     this.emailInput = page.getByLabel('E-mail', { exact: true });
@@ -14,6 +15,19 @@ export class SecretaryOfferDetailsPage extends BasePage {
 
     this.csvInput = page.getByLabel('Arquivo CSV');
     this.importButton = page.getByRole('button', { name: 'Importar' });
+  }
+
+  async goto(offerId) {
+    await this.page.goto(`/secretaria/ofertas/${offerId}`);
+  }
+
+  async closeOffer() {
+    const dialogPromise = this.page.waitForEvent('dialog');
+    await this.closeOfferButton.click();
+    const dialog = await dialogPromise;
+    const message = dialog.message();
+    await dialog.accept();
+    return message;
   }
 
   studentRow(email) {
