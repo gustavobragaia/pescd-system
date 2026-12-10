@@ -99,3 +99,8 @@ os bugs, as vulnerabilidades, os *code smells* e a cobertura. O badge no topo
 deste arquivo leva para o painel. A lista completa fica em
 [Issues](https://sonarcloud.io/project/issues?id=pescd-system), e o perfil de
 regras de Java usado é o "Sonar way comprehensive".
+O workfow [`.github/workflows/e2e.yml`](.github/workflows/e2e.yml) prepara a infraestrutura,
+instala o front-end e o Chromium do Playwright e executa `npm test` em `e2e/`.
+A API e o front são iniciados pelo `playwright.config.js`. Em caso de falha ou
+ao terminar a execução, o relatório do Playwright é publicado como artefato
+(`relatórios-playwright`).
