@@ -2,6 +2,7 @@ package br.ufscar.pescd.controller;
 
 import br.ufscar.pescd.dto.ApprovePlanFormDTO;
 import br.ufscar.pescd.dto.ApproveReportFormDTO;
+import br.ufscar.pescd.dto.RejectReportFormDTO;
 import br.ufscar.pescd.dto.SupervisorDashboardDTO;
 import br.ufscar.pescd.entity.*;
 import br.ufscar.pescd.enums.GradeOption;
@@ -195,6 +196,46 @@ public class SupervisorProfessorController {
 
         redirectAttributes.addFlashAttribute("successMessage",
                 "Relatório aprovado com sucesso.");
+
+        return "redirect:/professor/supervisor/dashboard";
+    }
+
+    // -------------------------------------------------------------------------
+    // Reprovar Relatório (Mud3)
+    // -------------------------------------------------------------------------
+
+    @PostMapping("/ofertas/{offerId}/alunos/{studentId}/reprovar-relatorio")
+    public String rejectReport(
+            @PathVariable Long offerId,
+            @PathVariable Long studentId,
+            @Valid @ModelAttribute("rejectForm") RejectReportFormDTO rejectForm,
+            BindingResult bindingResult,
+            Model model,
+            Authentication authentication,
+            RedirectAttributes redirectAttributes
+    ) {
+        User professor = resolveUser(authentication);
+
+        if (bindingResult.hasErrors()) {
+            OfferStudent os = supervisorProfessorService
+                    .getEnrollmentForSupervisor(offerId, studentId, professor);
+            Report report = supervisorProfessorService.getReport(os);
+            ApproveReportFormDTO form = new ApproveReportFormDTO();
+            form.setFrequencia(report.getFrequency());
+            model.addAttribute("offerStudent", os);
+            model.addAttribute("workPlan", supervisorProfessorService.getWorkPlan(os));
+            model.addAttribute("report", report);
+            model.addAttribute("statusLogs", supervisorProfessorService.getStatusLogs(os));
+            model.addAttribute("gradeOptions", GradeOption.values());
+            model.addAttribute("form", form);
+            model.addAttribute("rejectError", "Informe o parecer para reprovar o relatório.");
+            return "professor/supervisor/approve-report";
+        }
+
+        supervisorProfessorService.rejectReport(offerId, studentId, professor, rejectForm.getParecer());
+
+        redirectAttributes.addFlashAttribute("successMessage",
+                "Relatório reprovado. O aluno poderá enviar um novo relatório.");
 
         return "redirect:/professor/supervisor/dashboard";
     }
