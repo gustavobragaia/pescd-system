@@ -36,6 +36,7 @@ import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -278,8 +279,9 @@ class StudentOfferServiceTest {
     }
 
     @ParameterizedTest
-    @EnumSource(value = StudentOfferStatus.class, names = "NAO_ENVIADO", mode = EnumSource.Mode.EXCLUDE)
-    void enviarPlanoComStatusDiferenteDeNaoEnviadoLancaExcecao(StudentOfferStatus status) {
+    @EnumSource(value = StudentOfferStatus.class, names = {"NAO_ENVIADO", "PLANO_REPROVADO"},
+            mode = EnumSource.Mode.EXCLUDE)
+    void enviarPlanoComStatusDiferenteDeNaoEnviadoOuPlanoReprovadoLancaExcecao(StudentOfferStatus status) {
         enrollment.setStatus(status);
         givenEnrollmentExists();
 
@@ -519,6 +521,32 @@ class StudentOfferServiceTest {
         assertThat(existing.getFrequency()).isEqualTo(100);
     }
 
+    @Test
+    void reenviarRelatorioDepoisDaReprovacaoLimpaODecisaoAnteriorEVoltaParaRelatorioEnviado() {
+        enrollment.setStatus(StudentOfferStatus.RELATORIO_REPROVADO);
+        givenEnrollmentExists();
+        Report rejected = new Report();
+        rejected.setFileFid("1,antigo");
+        rejected.setSupervisorParecer("Faltou a análise das aulas.");
+        rejected.setSupervisorRejectedAt(LocalDateTime.of(2026, 11, 20, 10, 0));
+        rejected.setSubmittedAt(LocalDateTime.of(2026, 11, 18, 9, 0));
+        when(reportRepository.findByOfferStudent(enrollment)).thenReturn(Optional.of(rejected));
+        when(storageService.store(any(), anyString(), anyString())).thenReturn("6,novo");
+
+        service.submitReport(ENROLLMENT_ID, USERNAME, reportForm(90, pdf("relatorio-corrigido.pdf", 10)));
+
+        verify(storageService).delete("1,antigo");
+        verify(reportRepository).save(rejected);
+        assertThat(rejected.getFileFid()).isEqualTo("6,novo");
+        assertThat(rejected.getFrequency()).isEqualTo(90);
+        assertThat(rejected.getSupervisorParecer()).isNull();
+        assertThat(rejected.getSupervisorRejectedAt()).isNull();
+        assertThat(rejected.getSubmittedAt()).isAfter(LocalDateTime.of(2026, 11, 18, 9, 0));
+        assertThat(enrollment.getStatus()).isEqualTo(StudentOfferStatus.RELATORIO_ENVIADO);
+        assertStatusLogged(StudentOfferStatus.RELATORIO_REPROVADO, StudentOfferStatus.RELATORIO_ENVIADO,
+                "Relatório final enviado");
+    }
+
     @ParameterizedTest
     @EnumSource(value = OfferStatus.class, names = "EM_ANDAMENTO", mode = EnumSource.Mode.EXCLUDE)
     void enviarRelatorioEmOfertaQueNaoEstaEmAndamentoLancaExcecao(OfferStatus status) {
@@ -533,8 +561,9 @@ class StudentOfferServiceTest {
     }
 
     @ParameterizedTest
-    @EnumSource(value = StudentOfferStatus.class, names = "PLANO_APROVADO", mode = EnumSource.Mode.EXCLUDE)
-    void enviarRelatorioComStatusDiferenteDePlanoAprovadoLancaExcecao(StudentOfferStatus status) {
+    @EnumSource(value = StudentOfferStatus.class, names = {"PLANO_APROVADO", "RELATORIO_REPROVADO"},
+            mode = EnumSource.Mode.EXCLUDE)
+    void enviarRelatorioComStatusDiferenteDePlanoAprovadoOuRelatorioReprovadoLancaExcecao(StudentOfferStatus status) {
         enrollment.setStatus(status);
         givenEnrollmentExists();
 
