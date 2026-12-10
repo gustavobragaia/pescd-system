@@ -488,6 +488,19 @@ class SecretaryOfferServiceTest {
     }
 
     @Test
+    void importarCsvComEmailDeProfessorLancaExcecao() {
+        givenOfferExists();
+        User professor = professor();
+        when(userRepository.findByEmail("aendo@ufscar.br")).thenReturn(Optional.of(professor));
+
+        IllegalArgumentException ex = assertThrows(IllegalArgumentException.class,
+                () -> service.importStudentsFromCsv(OFFER_ID, csv(CSV_HEADER + "800001,André Endo,aendo@ufscar.br\n")));
+
+        assertThat(ex.getMessage()).isEqualTo("O e-mail aendo@ufscar.br pertence a um usuário que não é aluno.");
+        verify(offerStudentRepository, never()).save(any());
+    }
+
+    @Test
     void importarCsvIgnoraLinhasEmBranco() {
         givenOfferExists();
         User aluno = user(7L, "msouza", UserRole.ALUNO);
