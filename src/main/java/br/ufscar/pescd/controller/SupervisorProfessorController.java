@@ -225,6 +225,36 @@ public class SupervisorProfessorController {
     }
 
     // -------------------------------------------------------------------------
+    // Rejeitar Plano de Trabalho
+    // -------------------------------------------------------------------------
+
+    @PostMapping("/ofertas/{offerId}/alunos/{studentId}/rejeitar-plano")
+    public String rejectPlan(
+            @PathVariable Long offerId,
+            @PathVariable Long studentId,
+            @Valid @ModelAttribute("form") ApprovePlanFormDTO form,
+            BindingResult bindingResult,
+            Model model,
+            Authentication authentication,
+            RedirectAttributes redirectAttributes
+    ) {
+        User professor = resolveUser(authentication);
+
+        if (bindingResult.hasErrors()) {
+            OfferStudent os = supervisorProfessorService
+                    .getEnrollmentForSupervisor(offerId, studentId, professor);
+            model.addAttribute("offerStudent", os);
+            model.addAttribute("workPlan", supervisorProfessorService.getWorkPlan(os));
+            return "professor/supervisor/approve-plan";
+        }
+
+        supervisorProfessorService.rejectPlan(offerId, studentId, professor, form.getParecer());
+        redirectAttributes.addFlashAttribute("successMessage",
+                "Plano de trabalho reprovado. O aluno poderá realizar um novo envio.");
+        return "redirect:/professor/supervisor/dashboard";
+    }
+
+    // -------------------------------------------------------------------------
     // Utilitário
     // -------------------------------------------------------------------------
 

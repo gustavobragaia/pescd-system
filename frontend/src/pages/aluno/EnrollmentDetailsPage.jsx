@@ -49,6 +49,9 @@ export default function EnrollmentDetailsPage() {
             {status === 'PLANO_APROVADO' && (
               <Link className="btn" to={`/aluno/ofertas/${id}/relatorio`}>Enviar relatório (AL.04)</Link>
             )}
+            {status === 'PLANO_REPROVADO' && (
+              <Link className="btn" to={`/aluno/ofertas/${id}/plano`}>Reenviar plano corrigido</Link>
+            )}
           </div>
         </div>
       </div>
@@ -69,6 +72,14 @@ export default function EnrollmentDetailsPage() {
               <>
                 <dt>Parecer supervisor</dt><dd>{workPlan.supervisorParecer}</dd>
                 <dt>Aprovado em</dt><dd>{formatDateTime(workPlan.supervisorApprovedAt)}</dd>
+              </>
+            )}
+            {workPlan.supervisorParecer && status === 'PLANO_REPROVADO' && (
+              <>
+                <dt>Parecer para correção</dt><dd>{workPlan.supervisorParecer}</dd>
+                {workPlan.supervisorRejectedAt && (
+                  <><dt>Reprovado em</dt><dd>{formatDateTime(workPlan.supervisorRejectedAt)}</dd></>
+                )}
               </>
             )}
           </dl>
