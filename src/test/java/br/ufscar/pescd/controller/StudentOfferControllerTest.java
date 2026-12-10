@@ -10,11 +10,11 @@ import br.ufscar.pescd.entity.StatusChangeLog;
 import br.ufscar.pescd.entity.User;
 import br.ufscar.pescd.entity.WorkPlan;
 import br.ufscar.pescd.service.StudentOfferService;
+import br.ufscar.pescd.storage.PdfDownload;
 import br.ufscar.pescd.storage.SeaweedFsStorageService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.HttpHeaders;
@@ -54,7 +54,6 @@ class StudentOfferControllerTest {
     @Mock
     private BindingResult bindingResult;
 
-    @InjectMocks
     private StudentOfferController controller;
 
     private final Authentication authentication = new TestingAuthenticationToken(USERNAME, null);
@@ -67,6 +66,7 @@ class StudentOfferControllerTest {
 
     @BeforeEach
     void setUp() {
+        controller = new StudentOfferController(studentOfferService, new PdfDownload(storageService));
         enrollment.setId(ID);
     }
 
