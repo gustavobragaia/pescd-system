@@ -89,3 +89,9 @@ O workflow [`.github/workflows/ci.yml`](.github/workflows/ci.yml) roda no GitHub
 Actions a cada push na `main` e a cada pull request. Ele sobe o PostgreSQL e o
 SeaweedFS com o `docker compose`, executa `./mvnw -B verify` e publica o relatório
 do JaCoCo como artefato (`cobertura-jacoco`) na página da execução.
+
+O workfow [`.github/workflows/e2e.yml`](.github/workflows/e2e.yml) prepara a infraestrutura,
+instala o front-end e o Chromium do Playwright e executa `npm test` em `e2e/`.
+A API e o front são iniciados pelo `playwright.config.js`. Em caso de falha ou
+ao terminar a execução, o relatório do Playwright é publicado como artefato
+(`relatórios-playwright`).
