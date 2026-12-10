@@ -1,6 +1,7 @@
 # PESCD System
 
 [![CI](https://github.com/gustavobragaia/pescd-system/actions/workflows/ci.yml/badge.svg)](https://github.com/gustavobragaia/pescd-system/actions/workflows/ci.yml)
+[![Quality Gate Status](https://sonarcloud.io/api/project_badges/measure?project=pescd-system&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=pescd-system)
 
 Este é um fork do repositório do sistema PESCD: [lucasmd30/pescd-system](https://github.com/lucasmd30/pescd-system/), originalmente desenvolvido no contexto da disciplina de Desenvolvimento de Software para Web 1 (2026/1 - prof. André T. Endo). 
 
@@ -90,6 +91,14 @@ Actions a cada push na `main` e a cada pull request. Ele sobe o PostgreSQL e o
 SeaweedFS com o `docker compose`, executa `./mvnw -B verify` e publica o relatório
 do JaCoCo como artefato (`cobertura-jacoco`) na página da execução.
 
+## Análise do SonarCloud
+
+O CI também envia o código e o relatório do JaCoCo para o
+[SonarCloud](https://sonarcloud.io/summary/new_code?id=pescd-system), que mostra
+os bugs, as vulnerabilidades, os *code smells* e a cobertura. O badge no topo
+deste arquivo leva para o painel. A lista completa fica em
+[Issues](https://sonarcloud.io/project/issues?id=pescd-system), e o perfil de
+regras de Java usado é o "Sonar way comprehensive".
 O workfow [`.github/workflows/e2e.yml`](.github/workflows/e2e.yml) prepara a infraestrutura,
 instala o front-end e o Chromium do Playwright e executa `npm test` em `e2e/`.
 A API e o front são iniciados pelo `playwright.config.js`. Em caso de falha ou
