@@ -187,11 +187,12 @@ O Sistema tem como objetivo automatizar o *workflow* para a contabilização de 
 | **PC-1** | Estar logado no sistema.  |
 | **PC-2** | Estar inscrito em uma oferta. |
 | **PC-3** | Selecionar uma oferta com status “em andamento”. |
-| **PC-4** | O status do aluno nesta oferta deve ser “plano aprovado”.  |
+| **PC-4** | O status do aluno nesta oferta deve ser “plano aprovado” ou “relatório reprovado”.  |
 | **Regras de Negócio** |  |
 | **RN-1** | A tela apresenta dados (leitura) sobre a oferta, o plano enviado, e mudanças de status.    O formulário deve conter os seguintes dados: Indicador de frequência\* (0 a 100%) Arquivo com o relatório\* |
 | **RN-2** | O arquivo com o relatório deve ser um pdf com no máximo 5mb.  |
 | **RN-4** | O envio com sucesso deve mudar o status do aluno para “relatório enviado”.  |
+| **RN-5** | Ao reenviar após reprovação, o sistema atualiza o relatório existente, limpa a decisão anterior do supervisor e muda o status para “relatório enviado”.  |
 
 ## 
 
@@ -235,10 +236,11 @@ O Sistema tem como objetivo automatizar o *workflow* para a contabilização de 
 | **PC-1** | Estar logado no sistema.  |
 | **PC-2** | O status do aluno deve ser “relatório enviado”. |
 | **Regras de Negócio** |  |
-| **RN-1** | O sistema deve apresentar um botão de ação “Aprovar Relatório”.  |
+| **RN-1** | O sistema deve apresentar os botões de ação “Aprovar Relatório” e “Reprovar Relatório”.  |
 | **RN-2** | Ao clicar na ação “Aprovar Relatório”, o sistema deve apresentar além do nome do aluno, os dados do plano inseridos na estória **\[AL.02\]**, o relatório inserido na estória **\[AL.04\]**, informações sobre as mudanças de status**.** Estes dados são somente para leitura.  |
-| **RN-3** | O formulário tem os seguintes campos:  Parecer\*  Indicador de frequência\* \- vem o valor preenchido do aluno, mas pode ser alterado.   Sugestão de Nota\*, das opções A, B, C, D, e E. O formulário também contém os botões Aprovar e Cancelar. O cancelar não faz nada e volta à tela anterior. |
+| **RN-3** | O formulário tem os seguintes campos:  Parecer\*  Indicador de frequência\* \- vem o valor preenchido do aluno, mas pode ser alterado.   Sugestão de Nota\*, das opções A, B, C, D, e E. O formulário também contém os botões Aprovar, Reprovar e Cancelar. O cancelar não faz nada e volta à tela anterior. Para reprovar, só o Parecer é obrigatório. |
 | **RN-4** | Ao aprovar, o status do aluno muda para “relatório aprovado pelo supervisor”, os dados preenchidos salvos no BD, e o sistema registra o timestamp da operação.  |
+| **RN-5** | Ao reprovar, o status do aluno muda para “relatório reprovado”, o parecer e o timestamp da reprovação são salvos, a mudança fica no histórico de status e o aluno pode ver o parecer e reenviar o relatório **\[AL.04\]**.  |
 
 ## 
 
