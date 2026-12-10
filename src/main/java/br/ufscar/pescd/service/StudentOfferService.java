@@ -17,6 +17,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Service
@@ -202,14 +203,22 @@ public class StudentOfferService {
     public void submitReport(Long offerStudentId, String username, ReportForm form) {
         OfferStudent enrollment = getEnrollment(offerStudentId, username);
         requireOfferInProgress(enrollment);
-        requireStatus(enrollment, StudentOfferStatus.PLANO_APROVADO);
+        if (enrollment.getStatus() != StudentOfferStatus.PLANO_APROVADO
+                && enrollment.getStatus() != StudentOfferStatus.RELATORIO_REPROVADO) {
+            throw new IllegalArgumentException(
+                    "Ação indisponível: o status atual é \""
+                    + enrollment.getStatus().getDisplayName() + "\".");
+        }
 
         byte[] content = readPdf(form.getFile());
 
         Report report = reportRepository.findByOfferStudent(enrollment).orElseGet(Report::new);
+        report.setSupervisorParecer(null);
+        report.setSupervisorRejectedAt(null);
         storageService.delete(report.getFileFid());
         report.setOfferStudent(enrollment);
         report.setFrequency(form.getFrequency());
+        report.setSubmittedAt(LocalDateTime.now());
         report.setFileName(form.getFile().getOriginalFilename());
         report.setContentType(form.getFile().getContentType());
         report.setFileFid(storageService.store(content, form.getFile().getOriginalFilename(),
