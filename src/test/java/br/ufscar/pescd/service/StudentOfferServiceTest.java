@@ -543,6 +543,8 @@ class StudentOfferServiceTest {
         assertThat(saved.getFrequency()).isEqualTo(85);
         assertThat(saved.getFileName()).isEqualTo("relatorio.pdf");
         assertThat(saved.getFileFid()).isEqualTo("5,rel");
+        assertThat(saved.getSubmittedAt()).isNotNull();
+        assertThat(saved.getSubmittedAt()).isBeforeOrEqualTo(LocalDateTime.now());
         assertThat(enrollment.getStatus()).isEqualTo(StudentOfferStatus.RELATORIO_ENVIADO);
         assertStatusLogged(StudentOfferStatus.PLANO_APROVADO, StudentOfferStatus.RELATORIO_ENVIADO,
                 "Relatório final enviado");

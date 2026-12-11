@@ -97,6 +97,31 @@ class OfferApiMapperTest {
     }
 
     @Test
+    void toOfferSummaryMarcaOfertaVencidaQuandoDataDeFimJaPassou() {
+        Offer offer = offer(3L, "Oferta vencida");
+        offer.setEndDate(LocalDate.now().minusDays(1));
+        when(offerStudentRepository.countByOffer(offer)).thenReturn(0L);
+
+        OfferSummaryResponse response = mapper.toOfferSummary(offer);
+
+        assertThat(response.status()).isEqualTo(OfferStatus.EM_ATRASO);
+        assertThat(response.statusLabel()).isEqualTo("Em atraso");
+    }
+
+    @Test
+    void toOfferSummaryPreservaOfertaConcluidaDepoisDaDataDeFim() {
+        Offer offer = offer(3L, "Oferta concluída");
+        offer.setEndDate(LocalDate.now().minusDays(1));
+        offer.setStatus(OfferStatus.CONCLUIDA);
+        when(offerStudentRepository.countByOffer(offer)).thenReturn(0L);
+
+        OfferSummaryResponse response = mapper.toOfferSummary(offer);
+
+        assertThat(response.status()).isEqualTo(OfferStatus.CONCLUIDA);
+        assertThat(response.statusLabel()).isEqualTo("Concluída");
+    }
+
+    @Test
     void toOfferStudentSummaryPriorizaReportComoConclusaoFinal() {
         OfferStudent enrollment = enrollment();
         Report report = new Report();
@@ -289,7 +314,7 @@ class OfferApiMapperTest {
         offer.setName(name);
         offer.setSemester("2026/1");
         offer.setStartDate(LocalDate.of(2026, 3, 3));
-        offer.setEndDate(LocalDate.of(2026, 7, 10));
+        offer.setEndDate(LocalDate.of(2099, 7, 10));
         offer.setStatus(OfferStatus.EM_ANDAMENTO);
         offer.setResponsibleProfessor(user(30L, "Professor Responsável", "responsavel@ufscar.br", "responsavel"));
         return offer;

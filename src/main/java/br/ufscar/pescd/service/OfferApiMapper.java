@@ -31,6 +31,7 @@ import org.springframework.stereotype.Component;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -40,6 +41,8 @@ import java.util.stream.Collectors;
 
 @Component
 public class OfferApiMapper {
+
+    private static final ZoneId APPLICATION_ZONE = ZoneId.of("America/Sao_Paulo");
 
     private final OfferStudentRepository offerStudentRepository;
     private final WorkPlanRepository workPlanRepository;
@@ -62,7 +65,7 @@ public class OfferApiMapper {
     }
 
     public OfferSummaryResponse toOfferSummary(Offer offer) {
-        OfferStatus effectiveStatus = offer.getEffectiveStatus(LocalDate.now());
+        OfferStatus effectiveStatus = offer.getEffectiveStatus(LocalDate.now(APPLICATION_ZONE));
         return new OfferSummaryResponse(
                 offer.getId(),
                 offer.getName(),
