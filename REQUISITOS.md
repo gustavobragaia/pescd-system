@@ -155,12 +155,13 @@ O Sistema tem como objetivo automatizar o *workflow* para a contabilização de 
 | **PC-1** | Estar logado no sistema.  |
 | **PC-2** | Estar inscrito em uma oferta. |
 | **PC-3** | Selecionar uma oferta com status “em andamento”. |
-| **PC-4** | O status do aluno nesta oferta deve ser “não enviado”.  |
+| **PC-4** | O status do aluno nesta oferta deve ser “não enviado” ou “plano reprovado”.  |
 | **Regras de Negócio** |  |
 | **RN-1** | O formulário deve conter os seguintes dados: Código da disciplina\* Nome da disciplina\* Curso da disciplina\* Professor supervisor\*  Arquivo com o plano\* |
 | **RN-2** | O professor supervisor deve ser selecionado da lista de professores no BD. |
 | **RN-3** | O arquivo com o plano deve ser um pdf com no máximo 5mb.  |
 | **RN-4** | O envio com sucesso deve mudar o status do aluno para “plano enviado”.  |
+| **RN-5** | Ao reenviar após reprovação, o sistema atualiza o plano existente, limpa a decisão anterior e muda o status para “plano enviado”.  |
 
 ## 
 
@@ -171,11 +172,12 @@ O Sistema tem como objetivo automatizar o *workflow* para a contabilização de 
 | **PC-1** | Estar logado no sistema.  |
 | **PC-2** | Estar inscrito em uma oferta. |
 | **PC-3** | Selecionar uma oferta com status “em andamento”. |
-| **PC-4** | O status do aluno nesta oferta deve ser “não enviado”.  |
+| **PC-4** | O status do aluno nesta oferta deve ser “não enviado” ou “documentação devolvida”.  |
 | **Regras de Negócio** |  |
 | **RN-1** | O formulário deve conter os seguintes dados: Nome da instituição onde ministrou a disciplina\* Nome da disciplina\* Curso da disciplina\* Carga horária (em horas) da disciplina\* Arquivo com a documentação comprobatória\* |
 | **RN-3** | O arquivo com a documentação comprobatória deve ser um pdf com no máximo 5mb.  |
 | **RN-4** | O envio com sucesso deve mudar o status do aluno para “documentação enviada”.  |
+| **RN-5** | Se a documentação foi devolvida pelo professor responsável **\[PR.02\]**, o aluno vê o parecer da devolução e pode reenviá-la. O reenvio substitui a documentação anterior e a mudança de status é registrada no log.  |
 
 ## 
 
@@ -219,10 +221,11 @@ O Sistema tem como objetivo automatizar o *workflow* para a contabilização de 
 | **PC-1** | Estar logado no sistema.  |
 | **PC-2** | O status do aluno deve ser “plano enviado”. |
 | **Regras de Negócio** |  |
-| **RN-1** | O sistema deve apresentar um botão de ação “Aprovar Plano”.  |
+| **RN-1** | O sistema deve apresentar os botões de ação “Aprovar Plano” e “Reprovar Plano”.  |
 | **RN-2** | Ao clicar na ação “Aprovar Plano”, o sistema deve apresentar além do nome do aluno, os dados do plano inseridos na estória **\[AL.02\].** Estes dados são somente para leitura.  |
-| **RN-3** | O formulário tem os seguintes campos: Parecer\* O formulário também contém os botões Aprovar e Cancelar. O cancelar não faz nada e volta à tela anterior. |
+| **RN-3** | O formulário tem o campo obrigatório Parecer e os botões Aprovar, Reprovar e Cancelar.  |
 | **RN-4** | Ao aprovar, o status do aluno muda para “plano aprovado”, os dados preenchidos salvos no BD, e o sistema registra o timestamp da operação.  |
+| **RN-5** | Ao reprovar, o status muda para “plano reprovado”, o parecer e o timestamp da decisão são salvos e o aluno fica autorizado a realizar um novo envio.  |
 
 ## 
 
@@ -269,6 +272,7 @@ O Sistema tem como objetivo automatizar o *workflow* para a contabilização de 
 | **RN-2** | Ao clicar na ação “Analisar Documentação”, o sistema deve apresentar além do nome do aluno, os dados da documentação inseridos na estória **\[AL.03\]** e informações sobre as mudanças de status**.** Estes dados são somente para leitura.  |
 | **RN-3** | O formulário tem os seguintes campos:  Parecer\*  Indicador de frequência\*  (0 a 100%).   Nota\*, das opções A, B, C, D, e E. O formulário também contém os botões Finalizar e Cancelar. O cancelar não faz nada e volta à tela anterior. |
 | **RN-4** | Ao finalizar, o status do aluno muda para “concluído pelo responsável”, os dados preenchidos salvos no BD, e o sistema registra o timestamp da operação.  |
+| **RN-5** | O sistema também apresenta a ação “Devolver”, ao lado de “Finalizar”, com o campo Parecer\* obrigatório. Ao devolver, o parecer é salvo no BD, o status do aluno muda para “documentação devolvida” e o sistema registra a mudança no log com o timestamp da operação. O aluno pode então reenviar a documentação **\[AL.03\]**.  |
 
 ## 
 

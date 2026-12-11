@@ -387,4 +387,39 @@ class SupervisorProfessorServiceTest {
         offer.setSemester(semester);
         return offer;
     }
+
+    @Test
+    void reprovarPlanoEnviadoSalvaParecerEMudaStatusParaPlanoReprovado() {
+        enrollment.setStatus(StudentOfferStatus.PLANO_ENVIADO);
+        givenEnrollmentExists();
+        WorkPlan plan = new WorkPlan();
+        when(workPlanRepository.findByOfferStudent(enrollment)).thenReturn(Optional.of(plan));
+
+        service.rejectPlan(OFFER_ID, STUDENT_ID, supervisor, "Refaça a metodologia.");
+
+        assertThat(plan.getSupervisorParecer()).isEqualTo("Refaça a metodologia.");
+        assertThat(plan.getSupervisorRejectedAt()).isNotNull();
+        assertThat(plan.getSupervisorApprovedAt()).isNull();
+        assertThat(enrollment.getStatus()).isEqualTo(StudentOfferStatus.PLANO_REPROVADO);
+        assertStatusLogged(StudentOfferStatus.PLANO_ENVIADO, StudentOfferStatus.PLANO_REPROVADO,
+                "Plano de trabalho reprovado pelo professor supervisor");
+    }
+
+    @Test
+    void reprovarPlanoPelaApiRetornaResumoComStatusReprovado() {
+        enrollment.setStatus(StudentOfferStatus.PLANO_ENVIADO);
+        givenEnrollmentExists();
+        WorkPlan plan = new WorkPlan();
+        when(workPlanRepository.findByOfferStudent(enrollment)).thenReturn(Optional.of(plan));
+        OfferStudentSummaryResponse response = mock(OfferStudentSummaryResponse.class);
+        when(offerApiMapper.toOfferStudentSummary(enrollment)).thenReturn(response);
+        ApprovePlanFormDTO form = new ApprovePlanFormDTO();
+        form.setParecer("Corrigir objetivos.");
+
+        OfferStudentSummaryResponse result = service.rejectPlanForApi(OFFER_ID, STUDENT_ID, supervisor, form);
+
+        assertThat(result).isSameAs(response);
+        assertThat(enrollment.getStatus()).isEqualTo(StudentOfferStatus.PLANO_REPROVADO);
+        assertThat(plan.getSupervisorParecer()).isEqualTo("Corrigir objetivos.");
+    }
 }

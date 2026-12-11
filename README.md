@@ -1,6 +1,7 @@
 # PESCD System
 
 [![CI](https://github.com/gustavobragaia/pescd-system/actions/workflows/ci.yml/badge.svg)](https://github.com/gustavobragaia/pescd-system/actions/workflows/ci.yml)
+[![Quality Gate Status](https://sonarcloud.io/api/project_badges/measure?project=pescd-system&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=pescd-system)
 
 Este é um fork do repositório do sistema PESCD: [lucasmd30/pescd-system](https://github.com/lucasmd30/pescd-system/), originalmente desenvolvido no contexto da disciplina de Desenvolvimento de Software para Web 1 (2026/1 - prof. André T. Endo). 
 
@@ -83,9 +84,38 @@ Ficam fora da medição as classes sem lógica de negócio:
 - `config/**`: configuração do Spring Security, do OpenAPI e a carga de dados de exemplo;
 - `dto/**` e `entity/**`: classes de dados, com getters, setters e construtores gerados pelo Lombok.
 
+## Testes E2E
+
+Os testes de ponta a ponta usam o [Playwright](https://playwright.dev/) e ficam na
+pasta [`e2e/`](e2e/). Com o PostgreSQL e o SeaweedFS de pé:
+
+```bash
+cd e2e
+npm install
+npx playwright install chromium   # só na primeira vez
+npm test
+```
+
+O Playwright sobe a API e o front se eles ainda não estiverem rodando. O
+[`e2e/README.md`](e2e/README.md) explica a estrutura e os outros comandos.
+
 ## Integração contínua
 
 O workflow [`.github/workflows/ci.yml`](.github/workflows/ci.yml) roda no GitHub
 Actions a cada push na `main` e a cada pull request. Ele sobe o PostgreSQL e o
 SeaweedFS com o `docker compose`, executa `./mvnw -B verify` e publica o relatório
 do JaCoCo como artefato (`cobertura-jacoco`) na página da execução.
+
+## Análise do SonarCloud
+
+O CI também envia o código e o relatório do JaCoCo para o
+[SonarCloud](https://sonarcloud.io/summary/new_code?id=pescd-system), que mostra
+os bugs, as vulnerabilidades, os *code smells* e a cobertura. O badge no topo
+deste arquivo leva para o painel. A lista completa fica em
+[Issues](https://sonarcloud.io/project/issues?id=pescd-system), e o perfil de
+regras de Java usado é o "Sonar way comprehensive".
+O workfow [`.github/workflows/e2e.yml`](.github/workflows/e2e.yml) prepara a infraestrutura,
+instala o front-end e o Chromium do Playwright e executa `npm test` em `e2e/`.
+A API e o front são iniciados pelo `playwright.config.js`. Em caso de falha ou
+ao terminar a execução, o relatório do Playwright é publicado como artefato
+(`relatórios-playwright`).
