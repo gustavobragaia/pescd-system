@@ -17,6 +17,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -178,7 +179,9 @@ public class StudentOfferService {
     public void submitDocumentation(Long offerStudentId, String username, DocumentationForm form) {
         OfferStudent enrollment = getEnrollment(offerStudentId, username);
         requireOfferInProgress(enrollment);
-        requireStatus(enrollment, StudentOfferStatus.NAO_ENVIADO);
+        if (enrollment.getStatus() != StudentOfferStatus.DOCUMENTACAO_DEVOLVIDA) {
+            requireStatus(enrollment, StudentOfferStatus.NAO_ENVIADO);
+        }
 
         byte[] content = readPdf(form.getFile());
 
@@ -186,6 +189,7 @@ public class StudentOfferService {
                 .orElseGet(Documentation::new);
         storageService.delete(documentation.getFileFid());
         documentation.setOfferStudent(enrollment);
+        documentation.setResponsavelParecer(null);
         documentation.setInstitutionName(form.getInstitutionName());
         documentation.setDisciplineName(form.getDisciplineName());
         documentation.setDisciplineCourse(form.getDisciplineCourse());
@@ -241,7 +245,8 @@ public class StudentOfferService {
     }
 
     private void requireOfferInProgress(OfferStudent enrollment) {
-        if (enrollment.getOffer().getStatus() != OfferStatus.EM_ANDAMENTO) {
+        OfferStatus effectiveStatus = enrollment.getOffer().getEffectiveStatus(LocalDate.now());
+        if (effectiveStatus != OfferStatus.EM_ANDAMENTO) {
             throw new IllegalArgumentException("Esta ação só é permitida em ofertas em andamento.");
         }
     }

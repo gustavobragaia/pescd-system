@@ -10,6 +10,7 @@ import br.ufscar.pescd.dto.OfferStudentSummaryResponse;
 import br.ufscar.pescd.dto.OfferSummaryResponse;
 import br.ufscar.pescd.dto.ReportDetailsResponse;
 import br.ufscar.pescd.dto.ResponsibleCloseOfferSummaryResponse;
+import br.ufscar.pescd.dto.ReturnDocumentationFormDTO;
 import br.ufscar.pescd.entity.Documentation;
 import br.ufscar.pescd.entity.OfferStudent;
 import br.ufscar.pescd.entity.Report;
@@ -214,6 +215,18 @@ public class ProfessorResponsavelApiController {
             Authentication authentication
     ) {
         return professorResponsavelService.analyzeDocumentationForApi(
+                offerId, studentId, resolveUser(authentication), form);
+    }
+
+    @PostMapping("/{offerId}/students/{studentId}/documentation/return")
+    @Operation(summary = "Devolver documentação", description = "Devolve a documentação ao aluno com um parecer, para que ele a reenvie.")
+    public OfferStudentSummaryResponse returnDocumentation(
+            @PathVariable Long offerId,
+            @PathVariable Long studentId,
+            @Valid @RequestBody ReturnDocumentationFormDTO form,
+            Authentication authentication
+    ) {
+        return professorResponsavelService.returnDocumentationForApi(
                 offerId, studentId, resolveUser(authentication), form);
     }
 

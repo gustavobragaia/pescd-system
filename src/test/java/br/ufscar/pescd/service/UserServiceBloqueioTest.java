@@ -106,6 +106,28 @@ class UserServiceBloqueioTest {
         assertThat(response.enabled()).isTrue();
     }
 
+    @Test
+    void removerOutroUsuarioDeletaESalvaNenhumaAlteracao() {
+        User professor = user(5L, "mnaldi", true);
+        when(userRepository.findById(5L)).thenReturn(Optional.of(professor));
+
+        userService.delete(5L, "admin");
+
+        verify(userRepository).delete(professor);
+    }
+
+    @Test
+    void removerOProprioUsuarioLancaExcecaoENaoDeleta() {
+        User admin = user(1L, "admin", true);
+        when(userRepository.findById(1L)).thenReturn(Optional.of(admin));
+
+        IllegalArgumentException ex = assertThrows(IllegalArgumentException.class,
+                () -> userService.delete(1L, "admin"));
+
+        assertThat(ex.getMessage()).isEqualTo("Você não pode remover seu próprio usuário.");
+        verify(userRepository, never()).delete(any());
+    }
+
     private static User user(Long id, String username, boolean enabled) {
         User user = new User();
         user.setId(id);

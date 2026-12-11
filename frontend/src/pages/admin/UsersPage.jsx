@@ -124,10 +124,12 @@ export default function UsersPage() {
                         <>
                           <button className="btn btn-ghost btn-sm" onClick={() => toggleEnabled(u)}>
                             {u.enabled ? 'Bloquear' : 'Desbloquear'}
-                          </button>{' '}
+                          </button>{' '} 
                         </>
                       )}
-                      <button className="btn btn-danger btn-sm" onClick={() => remove(u)}>Remover</button>
+                      {u.username !== loggedUser?.username && (
+                        <button className="btn btn-danger btn-sm" onClick={() => remove(u)}>Remover</button>
+                      )}
                     </td>
                   </tr>
                 ))}

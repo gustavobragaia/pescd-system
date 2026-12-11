@@ -18,6 +18,7 @@ export default function ResponsavelEnrollmentPage() {
   const [message, setMessage] = useState('');
   const [docForm, setDocForm] = useState({ parecer: '', frequencia: '', nota: '' });
   const [reportForm, setReportForm] = useState({ parecer: '', frequencia: '', nota: '' });
+  const [returnParecer, setReturnParecer] = useState('');
   const [busy, setBusy] = useState(false);
 
   async function load() {
@@ -44,6 +45,17 @@ export default function ResponsavelEnrollmentPage() {
         parecer: docForm.parecer, frequencia: Number(docForm.frequencia), nota: docForm.nota,
       });
       setMessage('Documentação analisada e aprovada.');
+      await load();
+    } catch (err) { setError(err.message); } finally { setBusy(false); }
+  }
+
+  async function returnDoc(event) {
+    event.preventDefault();
+    setError(''); setMessage(''); setBusy(true);
+    try {
+      await api.post(`${base}/documentation/return`, { parecer: returnParecer });
+      setReturnParecer('');
+      setMessage('Documentação devolvida ao aluno.');
       await load();
     } catch (err) { setError(err.message); } finally { setBusy(false); }
   }
@@ -134,6 +146,20 @@ export default function ResponsavelEnrollmentPage() {
         <div className="card" style={{ maxWidth: 720 }}>
           <SectionTitle>Parecer do responsável (PR.02 — analisar documentação)</SectionTitle>
           <ParecerNotaForm state={docForm} setState={setDocForm} onSubmit={analyzeDoc} busy={busy} submitLabel="✓ Concluir análise" />
+        </div>
+      )}
+
+      {status === 'DOCUMENTACAO_ENVIADA' && (
+        <div className="card" style={{ maxWidth: 720 }}>
+          <SectionTitle>Devolver documentação ao aluno</SectionTitle>
+          <form onSubmit={returnDoc}>
+            <div className="form-group">
+              <label htmlFor="return-parecer">Parecer da devolução *</label>
+              <textarea id="return-parecer" rows={4} value={returnParecer}
+                onChange={(e) => setReturnParecer(e.target.value)} required />
+            </div>
+            <button className="btn btn-danger" type="submit" disabled={busy}>Devolver</button>
+          </form>
         </div>
       )}
 

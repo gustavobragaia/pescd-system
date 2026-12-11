@@ -46,6 +46,9 @@ export default function EnrollmentDetailsPage() {
                 </Link>
               </>
             )}
+            {status === 'DOCUMENTACAO_DEVOLVIDA' && (
+              <Link className="btn" to={`/aluno/ofertas/${id}/documentacao`}>Reenviar documentação (AL.03)</Link>
+            )}
             {status === 'PLANO_APROVADO' && (
               <Link className="btn" to={`/aluno/ofertas/${id}/relatorio`}>Enviar relatório (AL.04)</Link>
             )}
@@ -57,6 +60,11 @@ export default function EnrollmentDetailsPage() {
             )}
           </div>
         </div>
+        {status === 'DOCUMENTACAO_DEVOLVIDA' && (
+          <div className="alert alert-error" style={{ marginTop: 12, marginBottom: 0 }}>
+            <strong>Documentação devolvida pelo professor responsável:</strong> {documentation.responsavelParecer}
+          </div>
+        )}
       </div>
 
       <FileCard
