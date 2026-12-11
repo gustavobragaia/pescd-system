@@ -55,6 +55,9 @@ export default function EnrollmentDetailsPage() {
             {status === 'PLANO_REPROVADO' && (
               <Link className="btn" to={`/aluno/ofertas/${id}/plano`}>Reenviar plano corrigido</Link>
             )}
+            {status === 'RELATORIO_REPROVADO' && (
+              <Link className="btn" to={`/aluno/ofertas/${id}/relatorio`}>Reenviar relatório corrigido</Link>
+            )}
           </div>
         </div>
         {status === 'DOCUMENTACAO_DEVOLVIDA' && (
@@ -120,6 +123,14 @@ export default function EnrollmentDetailsPage() {
             <dt>Frequência</dt><dd>{report.frequency}%</dd>
             <dt>Enviado em</dt><dd>{formatDateTime(report.submittedAt)}</dd>
             <dt>Arquivo</dt><dd>{report.fileName}</dd>
+            {status === 'RELATORIO_REPROVADO' && report.supervisorParecer && (
+              <>
+                <dt>Parecer para correção</dt><dd>{report.supervisorParecer}</dd>
+                {report.supervisorRejectedAt && (
+                  <><dt>Reprovado em</dt><dd>{formatDateTime(report.supervisorRejectedAt)}</dd></>
+                )}
+              </>
+            )}
           </dl>
         )}
       </FileCard>

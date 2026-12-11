@@ -2,6 +2,7 @@ package br.ufscar.pescd.service;
 
 import br.ufscar.pescd.dto.ApprovePlanFormDTO;
 import br.ufscar.pescd.dto.ApproveReportFormDTO;
+import br.ufscar.pescd.dto.RejectReportFormDTO;
 import br.ufscar.pescd.dto.OfferDetailsResponse;
 import br.ufscar.pescd.dto.OfferStudentDetailsResponse;
 import br.ufscar.pescd.dto.OfferStudentSummaryResponse;
@@ -193,6 +194,7 @@ public class SupervisorProfessorService {
         report.setSupervisorFrequencia(form.getFrequencia());
         report.setSupervisorNotaSugestao(form.getNotaSugestao());
         report.setSupervisorApprovedAt(LocalDateTime.now());
+        report.setSupervisorRejectedAt(null);
         reportRepository.save(report);
 
         changeStatus(os, StudentOfferStatus.RELATORIO_APROVADO_SUPERVISOR,
@@ -207,6 +209,38 @@ public class SupervisorProfessorService {
             ApproveReportFormDTO form
     ) {
         approveReport(offerId, studentId, professor, form);
+        return offerApiMapper.toOfferStudentSummary(getEnrollmentForSupervisor(offerId, studentId, professor));
+    }
+
+    // -------------------------------------------------------------------------
+    // Mud3 — Reprovar Relatório
+    // -------------------------------------------------------------------------
+
+    @Transactional
+    public void rejectReport(Long offerId, Long studentId, User professor, String parecer) {
+        OfferStudent os = getEnrollmentForSupervisor(offerId, studentId, professor);
+        requireStatus(os, StudentOfferStatus.RELATORIO_ENVIADO);
+
+        Report report = getReport(os);
+        report.setSupervisorParecer(parecer);
+        report.setSupervisorFrequencia(null);
+        report.setSupervisorNotaSugestao(null);
+        report.setSupervisorApprovedAt(null);
+        report.setSupervisorRejectedAt(LocalDateTime.now());
+        reportRepository.save(report);
+
+        changeStatus(os, StudentOfferStatus.RELATORIO_REPROVADO,
+                "Relatório final reprovado pelo professor supervisor");
+    }
+
+    @Transactional
+    public OfferStudentSummaryResponse rejectReportForApi(
+            Long offerId,
+            Long studentId,
+            User professor,
+            RejectReportFormDTO form
+    ) {
+        rejectReport(offerId, studentId, professor, form.getParecer());
         return offerApiMapper.toOfferStudentSummary(getEnrollmentForSupervisor(offerId, studentId, professor));
     }
 

@@ -2,6 +2,7 @@ package br.ufscar.pescd.controller;
 
 import br.ufscar.pescd.dto.ApprovePlanFormDTO;
 import br.ufscar.pescd.dto.ApproveReportFormDTO;
+import br.ufscar.pescd.dto.RejectReportFormDTO;
 import br.ufscar.pescd.dto.OfferDetailsResponse;
 import br.ufscar.pescd.dto.OfferStudentDetailsResponse;
 import br.ufscar.pescd.dto.OfferStudentSummaryResponse;
@@ -151,6 +152,18 @@ public class SupervisorProfessorApiController {
             Authentication authentication
     ) {
         return supervisorProfessorService.approveReportForApi(
+                offerId, studentId, resolveUser(authentication), form);
+    }
+
+    @PostMapping("/{offerId}/students/{studentId}/report/reject")
+    @Operation(summary = "Reprovar relatório", description = "Registra o parecer do supervisor e libera o reenvio do relatório pelo aluno.")
+    public OfferStudentSummaryResponse rejectReport(
+            @PathVariable Long offerId,
+            @PathVariable Long studentId,
+            @Valid @RequestBody RejectReportFormDTO form,
+            Authentication authentication
+    ) {
+        return supervisorProfessorService.rejectReportForApi(
                 offerId, studentId, resolveUser(authentication), form);
     }
 

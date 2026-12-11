@@ -245,6 +245,7 @@ public class OfferApiMapper {
                 report.getSupervisorNotaSugestao(),
                 report.getSupervisorNotaSugestao() != null ? report.getSupervisorNotaSugestao().getDisplayName() : null,
                 report.getSupervisorApprovedAt(),
+                report.getSupervisorRejectedAt(),
                 report.getResponsavelParecer(),
                 report.getResponsavelFrequencia(),
                 report.getResponsavelNota(),

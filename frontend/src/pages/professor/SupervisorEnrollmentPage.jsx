@@ -17,6 +17,7 @@ export default function SupervisorEnrollmentPage() {
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
   const [planParecer, setPlanParecer] = useState('');
+  const [reportRejectParecer, setReportRejectParecer] = useState('');
   const [reportForm, setReportForm] = useState({ parecer: '', frequencia: '', notaSugestao: '' });
   const [busy, setBusy] = useState(false);
 
@@ -85,8 +86,9 @@ export default function SupervisorEnrollmentPage() {
     event.preventDefault();
     setError(''); setMessage(''); setBusy(true);
     try {
-      await api.post(`${base}/report/reject`, { parecer: reportForm.parecer });
-      setMessage('Relatório reprovado.');
+      await api.post(`${base}/report/reject`, { parecer: reportRejectParecer });
+      setMessage('Relatório reprovado. O aluno poderá enviar um novo relatório.');
+      setReportRejectParecer('');
       await load();
     } catch (err) { setError(err.message); } finally { setBusy(false); }
   }
@@ -195,9 +197,12 @@ export default function SupervisorEnrollmentPage() {
           <form onSubmit={rejectReport} style={{ marginTop: 12 }}>
             <div className="form-group">
               <label>Parecer para reprovação *</label>
-              <textarea rows={4} value={reportForm.parecer}
-                onChange={(e) => setReportForm((p) => ({ ...p, parecer: e.target.value }))}
-                placeholder="Descreva o motivo da reprovação do relatório final…" required />
+              <textarea rows={4} value={reportRejectParecer}
+                onChange={(e) => {
+                  setReportRejectParecer(e.target.value);
+                  e.target.setCustomValidity(e.target.value.trim() ? '' : 'Informe o parecer para reprovar o relatório.');
+                }}
+                placeholder="Descreva o que o aluno precisa corrigir no relatório final…" required />
             </div>
             <button className="btn btn-danger" type="submit" disabled={busy}>✗ Reprovar relatório</button>
           </form>

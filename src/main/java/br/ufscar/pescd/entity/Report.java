@@ -60,6 +60,9 @@ public class Report implements StoredFile {
     /** Timestamp da aprovação pelo supervisor (PS.03). */
     private LocalDateTime supervisorApprovedAt;
 
+    /** Timestamp da reprovação pelo supervisor (Mud3). */
+    private LocalDateTime supervisorRejectedAt;
+
     // -------------------------------------------------------------------------
     // PR.01 — campos preenchidos pelo Professor Responsável
     // -------------------------------------------------------------------------
