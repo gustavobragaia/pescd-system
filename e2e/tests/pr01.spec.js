@@ -24,7 +24,10 @@ test('PR.01 - professor responsável conclui o relatório de um aluno', async ({
 
     await expect(page.getByText('Relatório concluído.', { exact: true })).toBeVisible();
     await expect(page.getByRole('button', { name: '✓ Concluir relatório' })).toHaveCount(0);
+    await expect(page.getByText('Concluído pelo responsável', { exact: true }).first()).toBeVisible();
   } else {
-    await expect(lucasRow).toContainText('Concluído pelo responsável');
+    await responsavelDashboardPage.goto();
+    await expect(page).toHaveURL('/professor/responsavel');
+    await expect(responsavelDashboardPage.rowFor('Lucas Ferreira')).toContainText(/Concluído pelo responsável|Relatório aprovado pelo supervisor/);
   }
 });

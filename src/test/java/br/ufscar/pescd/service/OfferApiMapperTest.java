@@ -289,7 +289,7 @@ class OfferApiMapperTest {
         offer.setName(name);
         offer.setSemester("2026/1");
         offer.setStartDate(LocalDate.of(2026, 3, 3));
-        offer.setEndDate(LocalDate.of(2026, 7, 10));
+        offer.setEndDate(LocalDate.of(2099, 7, 10));
         offer.setStatus(OfferStatus.EM_ANDAMENTO);
         offer.setResponsibleProfessor(user(30L, "Professor Responsável", "responsavel@ufscar.br", "responsavel"));
         return offer;

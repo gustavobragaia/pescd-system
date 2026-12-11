@@ -22,12 +22,23 @@ export class SecretaryOfferDetailsPage extends BasePage {
   }
 
   async closeOffer() {
-    const dialogPromise = this.page.waitForEvent('dialog');
-    await this.closeOfferButton.click();
-    const dialog = await dialogPromise;
-    const message = dialog.message();
-    await dialog.accept();
-    return message;
+    let confirmationMessage = '';
+    let resolveDialogs;
+    const dialogsDone = new Promise((resolve) => { resolveDialogs = resolve; });
+
+    this.page.once('dialog', async (firstDialog) => {
+      await firstDialog.accept();
+
+      this.page.once('dialog', async (secondDialog) => {
+        confirmationMessage = secondDialog.message();
+        await secondDialog.accept();
+        resolveDialogs();
+      });
+    });
+
+    await this.closeOfferButton.click({ force: true, noWaitAfter: true });
+    await dialogsDone;
+    return confirmationMessage;
   }
 
   studentRow(email) {
