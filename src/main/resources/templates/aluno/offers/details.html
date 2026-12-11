@@ -129,10 +129,11 @@
 
     <div class="card" th:if="${enrollment.offer.status.name() == 'EM_ANDAMENTO'
                               and (enrollment.status.name() == 'NAO_ENVIADO'
+                                   or enrollment.status.name() == 'PLANO_REPROVADO'
                                    or enrollment.status.name() == 'PLANO_APROVADO')}">
         <h2 th:text="#{studentOfferDetails.availableActions}">Ações disponíveis</h2>
         <div class="actions">
-            <a class="primary" th:if="${enrollment.status.name() == 'NAO_ENVIADO'}"
+            <a class="primary" th:if="${enrollment.status.name() == 'NAO_ENVIADO' or enrollment.status.name() == 'PLANO_REPROVADO'}"
                th:href="@{/aluno/ofertas/{id}/plano(id=${enrollment.id})}" th:text="#{studentOfferDetails.sendPlan}">Enviar plano de trabalho</a>
             <a class="primary" th:if="${enrollment.status.name() == 'NAO_ENVIADO'}"
                th:href="@{/aluno/ofertas/{id}/documentacao(id=${enrollment.id})}" th:text="#{studentOfferDetails.sendDoc}">Enviar documentação</a>
@@ -148,6 +149,10 @@
         <p><strong th:text="#{studentOfferDetails.label.course}">Curso:</strong> <span th:text="${workPlan.disciplineCourse}"></span></p>
         <p><strong th:text="#{studentOfferDetails.label.supervisor}">Professor supervisor:</strong>
             <span th:text="${enrollment.supervisor != null ? enrollment.supervisor.fullName : '-'}"></span></p>
+        <p th:if="${workPlan.supervisorParecer != null}"><strong>Parecer do supervisor:</strong>
+            <span th:text="${workPlan.supervisorParecer}"></span></p>
+        <p th:if="${workPlan.supervisorRejectedAt != null}"><strong>Reprovado em:</strong>
+            <span th:text="${#temporals.format(workPlan.supervisorRejectedAt, 'dd/MM/yyyy HH:mm')}"></span></p>
         <p><a class="secondary" th:href="@{/aluno/ofertas/{id}/plano/arquivo(id=${enrollment.id})}"
               target="_blank" th:text="#{studentOfferDetails.openPlanPdf}">Abrir PDF do plano</a></p>
     </div>

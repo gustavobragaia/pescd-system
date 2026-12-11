@@ -61,6 +61,19 @@ public class Offer {
     @JoinColumn(name = "closed_by_id")
     private User closedBy;
 
+    public OfferStatus getEffectiveStatus(LocalDate today) {
+        if (status == OfferStatus.CONCLUIDA
+                || status == OfferStatus.AGUARDANDO_ENCERRAMENTO_SECRETARIO) {
+            return status;
+        }
+
+        if (endDate != null && today != null && today.isAfter(endDate)) {
+            return OfferStatus.EM_ATRASO;
+        }
+
+        return status == OfferStatus.EM_ATRASO ? OfferStatus.EM_ATRASO : OfferStatus.EM_ANDAMENTO;
+    }
+
     @PrePersist
     protected void onCreate() {
         this.createdAt = LocalDateTime.now();
