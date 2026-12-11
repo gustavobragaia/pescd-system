@@ -58,7 +58,9 @@ export default function OfferDetailsPage() {
   async function closeOffer() {
     setError(''); setMessage(''); setBusy(true);
     try {
-      await api.post(`${base}/close`, {});
+      const preview = await api.get(`${base}/close`);
+      if (!window.confirm(preview.instructions)) return;
+      await api.post(`${base}/close`, { confirm: true });
       setMessage('Oferta encerrada com sucesso.');
       load();
     } catch (err) {
@@ -92,9 +94,11 @@ export default function OfferDetailsPage() {
             <StatusBadge label={offer.statusLabel} />{' '}
             <span className="muted">Responsável: {offer.responsibleProfessor?.fullName || '—'}</span>
           </div>
-          <button className="btn btn-danger btn-sm" onClick={closeOffer} disabled={busy}>
-            Encerrar oferta
-          </button>
+          {offer.status === 'AGUARDANDO_ENCERRAMENTO_SECRETARIO' && (
+            <button className="btn btn-danger btn-sm" onClick={closeOffer} disabled={busy}>
+              Encerrar oferta
+            </button>
+          )}
         </div>
       </div>
 
@@ -130,16 +134,18 @@ export default function OfferDetailsPage() {
           <h2 style={{ marginTop: 0, fontSize: 18 }}>Adicionar aluno (S.02)</h2>
           <form onSubmit={addStudent}>
             <div className="form-group">
-              <label>Nome completo</label>
+              <label htmlFor="student-name">Nome completo</label>
               <input
+                id="student-name"
                 value={studentForm.fullName}
                 onChange={(e) => setStudentForm((p) => ({ ...p, fullName: e.target.value }))}
                 required
               />
             </div>
             <div className="form-group">
-              <label>E-mail</label>
+              <label htmlFor="student-email">E-mail</label>
               <input
+                id="student-email"
                 type="email"
                 value={studentForm.email}
                 onChange={(e) => setStudentForm((p) => ({ ...p, email: e.target.value }))}
@@ -147,8 +153,9 @@ export default function OfferDetailsPage() {
               />
             </div>
             <div className="form-group">
-              <label>RA</label>
+              <label htmlFor="student-ra">RA</label>
               <input
+                id="student-ra"
                 value={studentForm.ra}
                 onChange={(e) => setStudentForm((p) => ({ ...p, ra: e.target.value }))}
                 required
@@ -165,7 +172,8 @@ export default function OfferDetailsPage() {
           </p>
           <form onSubmit={importCsv}>
             <div className="form-group">
-              <input type="file" accept=".csv" ref={fileRef} required />
+              <label htmlFor="students-csv">Arquivo CSV</label>
+              <input id="students-csv" type="file" accept=".csv" ref={fileRef} required />
             </div>
             <button className="btn" type="submit" disabled={busy}>Importar</button>
           </form>

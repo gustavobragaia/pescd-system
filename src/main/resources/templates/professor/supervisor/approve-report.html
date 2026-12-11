@@ -171,6 +171,8 @@
         .btn-secondary { background: #e5e7eb; color: #111827; }
         .btn-primary:hover   { background: #1565c0; }
         .btn-secondary:hover { background: #d1d5db; }
+        .btn-danger    { background: #dc2626; color: white; }
+        .btn-danger:hover    { background: #b91c1c; }
 
         .alert-success {
             background: #dcfce7;
@@ -269,6 +271,7 @@
                       placeholder="Descreva seu parecer sobre o relatório final...">
             </textarea>
             <p class="error" th:if="${#fields.hasErrors('parecer')}" th:errors="*{parecer}"></p>
+            <p class="error" th:if="${rejectError != null}" th:text="${rejectError}"></p>
         </div>
 
         <div class="form-row">
@@ -298,6 +301,8 @@
 
         <div class="actions">
             <button type="submit" class="btn btn-primary" th:text="#{approveReport.submit}">✓ Aprovar Relatório</button>
+            <button type="submit" class="btn btn-danger" formnovalidate
+                    th:formaction="@{/professor/supervisor/ofertas/{oId}/alunos/{sId}/reprovar-relatorio(oId=${offerStudent.offer.id}, sId=${offerStudent.student.id})}">✗ Reprovar Relatório</button>
             <a th:href="@{/professor/supervisor/dashboard}" class="btn btn-secondary" th:text="#{common.cancel}">Cancelar</a>
         </div>
 

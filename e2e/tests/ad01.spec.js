@@ -1,6 +1,6 @@
 import { test, expect } from '../fixtures/test.js';
 
-test('AD.01 - administrador gerencia o cadastro de usuários', async ({ page, loginAs, usersPage }) => {
+test('AD.01 - administrador gerencia o cadastro de usuários', async ({ page, loginAs, loginPage, usersPage }) => {
   await loginAs('admin');
 
   await expect(page).toHaveURL('/admin/usuarios');
@@ -28,6 +28,14 @@ test('AD.01 - administrador gerencia o cadastro de usuários', async ({ page, lo
   await usersPage.blockRow(username);
   await expect(page.getByText('Usuário bloqueado.', { exact: true })).toBeVisible();
   await expect(usersPage.rowFor(username)).toContainText('Bloqueado');
+
+  await usersPage.logout();
+  await expect(page).toHaveURL(/\/login/);
+  await loginPage.login(username, 'senha123');
+  await expect(loginPage.errorMessage).toContainText('Usuário bloqueado. Procure o administrador.');
+  await expect(page).toHaveURL(/\/login/);
+
+  await loginAs('admin');
 
   await usersPage.unblockRow(username);
   await expect(page.getByText('Usuário desbloqueado.', { exact: true })).toBeVisible();

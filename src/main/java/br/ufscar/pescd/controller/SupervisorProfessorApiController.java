@@ -2,6 +2,7 @@ package br.ufscar.pescd.controller;
 
 import br.ufscar.pescd.dto.ApprovePlanFormDTO;
 import br.ufscar.pescd.dto.ApproveReportFormDTO;
+import br.ufscar.pescd.dto.RejectReportFormDTO;
 import br.ufscar.pescd.dto.OfferDetailsResponse;
 import br.ufscar.pescd.dto.OfferStudentDetailsResponse;
 import br.ufscar.pescd.dto.OfferStudentSummaryResponse;
@@ -95,6 +96,18 @@ public class SupervisorProfessorApiController {
                 offerId, studentId, resolveUser(authentication), form);
     }
 
+    @PostMapping("/{offerId}/students/{studentId}/work-plan/reject")
+    @Operation(summary = "Reprovar plano de trabalho", description = "Registra o parecer do supervisor e reabre o plano para novo envio pelo aluno.")
+    public OfferStudentSummaryResponse rejectPlan(
+            @PathVariable Long offerId,
+            @PathVariable Long studentId,
+            @Valid @RequestBody ApprovePlanFormDTO form,
+            Authentication authentication
+    ) {
+        return supervisorProfessorService.rejectPlanForApi(
+                offerId, studentId, resolveUser(authentication), form);
+    }
+
     @GetMapping("/{offerId}/students/{studentId}/work-plan/download")
     @Operation(summary = "Baixar plano de trabalho", description = "Retorna o PDF do plano de trabalho do aluno.")
     @ApiResponses({
@@ -139,6 +152,18 @@ public class SupervisorProfessorApiController {
             Authentication authentication
     ) {
         return supervisorProfessorService.approveReportForApi(
+                offerId, studentId, resolveUser(authentication), form);
+    }
+
+    @PostMapping("/{offerId}/students/{studentId}/report/reject")
+    @Operation(summary = "Reprovar relatório", description = "Registra o parecer do supervisor e libera o reenvio do relatório pelo aluno.")
+    public OfferStudentSummaryResponse rejectReport(
+            @PathVariable Long offerId,
+            @PathVariable Long studentId,
+            @Valid @RequestBody RejectReportFormDTO form,
+            Authentication authentication
+    ) {
+        return supervisorProfessorService.rejectReportForApi(
                 offerId, studentId, resolveUser(authentication), form);
     }
 

@@ -17,6 +17,7 @@ export default function SupervisorEnrollmentPage() {
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
   const [planParecer, setPlanParecer] = useState('');
+  const [reportRejectParecer, setReportRejectParecer] = useState('');
   const [reportForm, setReportForm] = useState({ parecer: '', frequencia: '', notaSugestao: '' });
   const [busy, setBusy] = useState(false);
 
@@ -47,6 +48,26 @@ export default function SupervisorEnrollmentPage() {
     } catch (err) { setError(err.message); } finally { setBusy(false); }
   }
 
+  async function submitPlan(event) {
+    const action = event.nativeEvent.submitter?.value;
+    if (action === 'reject') {
+      await rejectPlan(event);
+    } else {
+      await approvePlan(event);
+    }
+  }
+
+  async function rejectPlan(event) {
+    event.preventDefault();
+    setError(''); setMessage(''); setBusy(true);
+    try {
+      await api.post(`${base}/work-plan/reject`, { parecer: planParecer });
+      setMessage('Plano de trabalho reprovado.');
+      setPlanParecer('');
+      await load();
+    } catch (err) { setError(err.message); } finally { setBusy(false); }
+  }
+
   async function approveReport(event) {
     event.preventDefault();
     setError(''); setMessage(''); setBusy(true);
@@ -57,6 +78,17 @@ export default function SupervisorEnrollmentPage() {
         notaSugestao: reportForm.notaSugestao,
       });
       setMessage('Relatório aprovado.');
+      await load();
+    } catch (err) { setError(err.message); } finally { setBusy(false); }
+  }
+
+  async function rejectReport(event) {
+    event.preventDefault();
+    setError(''); setMessage(''); setBusy(true);
+    try {
+      await api.post(`${base}/report/reject`, { parecer: reportRejectParecer });
+      setMessage('Relatório reprovado. O aluno poderá enviar um novo relatório.');
+      setReportRejectParecer('');
       await load();
     } catch (err) { setError(err.message); } finally { setBusy(false); }
   }
@@ -116,13 +148,20 @@ export default function SupervisorEnrollmentPage() {
       {status === 'PLANO_ENVIADO' && (
         <div className="card" style={{ maxWidth: 720 }}>
           <SectionTitle>Parecer do supervisor (PS.02 — aprovar plano)</SectionTitle>
-          <form onSubmit={approvePlan}>
+          <form onSubmit={submitPlan}>
             <div className="form-group">
               <label>Parecer *</label>
-              <textarea rows={4} value={planParecer} onChange={(e) => setPlanParecer(e.target.value)}
+              <textarea rows={4} value={planParecer}
+                onChange={(e) => {
+                  setPlanParecer(e.target.value);
+                  e.target.setCustomValidity(e.target.value.trim() ? '' : 'Informe o parecer do supervisor.');
+                }}
                 placeholder="Descreva seu parecer sobre o plano de trabalho…" required />
             </div>
-            <button className="btn" type="submit" disabled={busy}>✓ Aprovar plano</button>
+            <button className="btn" type="submit" name="action" value="approve" disabled={busy}>✓ Aprovar plano</button>
+            <button style={{ marginLeft: 5 }} className="btn btn-danger" type="submit" name="action" value="reject" disabled={busy}>
+              ✗ Reprovar — solicitar novo envio
+            </button>
           </form>
         </div>
       )}
@@ -154,6 +193,18 @@ export default function SupervisorEnrollmentPage() {
               </div>
             </div>
             <button className="btn" type="submit" disabled={busy}>✓ Aprovar relatório</button>
+          </form>
+          <form onSubmit={rejectReport} style={{ marginTop: 12 }}>
+            <div className="form-group">
+              <label>Parecer para reprovação *</label>
+              <textarea rows={4} value={reportRejectParecer}
+                onChange={(e) => {
+                  setReportRejectParecer(e.target.value);
+                  e.target.setCustomValidity(e.target.value.trim() ? '' : 'Informe o parecer para reprovar o relatório.');
+                }}
+                placeholder="Descreva o que o aluno precisa corrigir no relatório final…" required />
+            </div>
+            <button className="btn btn-danger" type="submit" disabled={busy}>✗ Reprovar relatório</button>
           </form>
         </div>
       )}

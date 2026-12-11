@@ -2,6 +2,7 @@ package br.ufscar.pescd.entity;
 
 import br.ufscar.pescd.enums.GradeOption;
 import jakarta.persistence.*;
+import br.ufscar.pescd.storage.StoredFile;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -15,7 +16,7 @@ import java.time.LocalDateTime;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-public class Report {
+public class Report implements StoredFile {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -58,6 +59,9 @@ public class Report {
 
     /** Timestamp da aprovação pelo supervisor (PS.03). */
     private LocalDateTime supervisorApprovedAt;
+
+    /** Timestamp da reprovação pelo supervisor (Mud3). */
+    private LocalDateTime supervisorRejectedAt;
 
     // -------------------------------------------------------------------------
     // PR.01 — campos preenchidos pelo Professor Responsável

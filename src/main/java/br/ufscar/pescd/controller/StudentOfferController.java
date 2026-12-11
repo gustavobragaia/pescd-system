@@ -3,15 +3,10 @@ package br.ufscar.pescd.controller;
 import br.ufscar.pescd.dto.DocumentationForm;
 import br.ufscar.pescd.dto.ReportForm;
 import br.ufscar.pescd.dto.WorkPlanForm;
-import br.ufscar.pescd.entity.Documentation;
 import br.ufscar.pescd.entity.OfferStudent;
-import br.ufscar.pescd.entity.Report;
-import br.ufscar.pescd.entity.WorkPlan;
 import br.ufscar.pescd.service.StudentOfferService;
-import br.ufscar.pescd.storage.SeaweedFsStorageService;
+import br.ufscar.pescd.storage.PdfDownload;
 import jakarta.validation.Valid;
-import org.springframework.http.HttpHeaders;
-import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
@@ -28,15 +23,28 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 @RequestMapping("/aluno/ofertas")
 public class StudentOfferController {
 
+    // Nomes usados mais de uma vez (Sonar java:S1192): um erro de digitação
+    // num deles quebraria a tela sem erro de compilação.
+    private static final String ENROLLMENT = "enrollment";
+    private static final String WORK_PLAN = "workPlan";
+    private static final String LOGS = "logs";
+    private static final String PROFESSORS = "professors";
+    private static final String SUCCESS_MESSAGE = "successMessage";
+    private static final String ERROR_MESSAGE = "errorMessage";
+    private static final String VIEW_PLANO = "aluno/offers/plano";
+    private static final String VIEW_DOCUMENTACAO = "aluno/offers/documentacao";
+    private static final String VIEW_RELATORIO = "aluno/offers/relatorio";
+    private static final String REDIRECT_DETALHES = "redirect:/aluno/ofertas/";
+
     private final StudentOfferService studentOfferService;
-    private final SeaweedFsStorageService storageService;
+    private final PdfDownload pdfDownload;
 
     public StudentOfferController(
             StudentOfferService studentOfferService,
-            SeaweedFsStorageService storageService
+            PdfDownload pdfDownload
     ) {
         this.studentOfferService = studentOfferService;
-        this.storageService = storageService;
+        this.pdfDownload = pdfDownload;
     }
 
 
@@ -50,11 +58,11 @@ public class StudentOfferController {
     @GetMapping("/{id}")
     public String enrollmentDetails(@PathVariable Long id, Authentication authentication, Model model) {
         OfferStudent enrollment = studentOfferService.getEnrollment(id, authentication.getName());
-        model.addAttribute("enrollment", enrollment);
-        model.addAttribute("workPlan", studentOfferService.getWorkPlan(enrollment));
+        model.addAttribute(ENROLLMENT, enrollment);
+        model.addAttribute(WORK_PLAN, studentOfferService.getWorkPlan(enrollment));
         model.addAttribute("documentation", studentOfferService.getDocumentation(enrollment));
         model.addAttribute("report", studentOfferService.getReport(enrollment));
-        model.addAttribute("logs", studentOfferService.getStatusLogs(enrollment));
+        model.addAttribute(LOGS, studentOfferService.getStatusLogs(enrollment));
         return "aluno/offers/details";
     }
 
@@ -62,12 +70,12 @@ public class StudentOfferController {
     @GetMapping("/{id}/plano")
     public String workPlanForm(@PathVariable Long id, Authentication authentication, Model model) {
         OfferStudent enrollment = studentOfferService.getEnrollment(id, authentication.getName());
-        model.addAttribute("enrollment", enrollment);
-        model.addAttribute("professors", studentOfferService.listProfessors());
+        model.addAttribute(ENROLLMENT, enrollment);
+        model.addAttribute(PROFESSORS, studentOfferService.listProfessors());
         if (!model.containsAttribute("workPlanForm")) {
             model.addAttribute("workPlanForm", new WorkPlanForm());
         }
-        return "aluno/offers/plano";
+        return VIEW_PLANO;
     }
 
     @PostMapping("/{id}/plano")
@@ -84,30 +92,30 @@ public class StudentOfferController {
         }
         try {
             studentOfferService.submitWorkPlan(id, authentication.getName(), workPlanForm);
-            redirectAttributes.addFlashAttribute("successMessage", "Plano de trabalho enviado com sucesso.");
-            return "redirect:/aluno/ofertas/" + id;
+            redirectAttributes.addFlashAttribute(SUCCESS_MESSAGE, "Plano de trabalho enviado com sucesso.");
+            return REDIRECT_DETALHES + id;
         } catch (IllegalArgumentException ex) {
-            model.addAttribute("errorMessage", ex.getMessage());
+            model.addAttribute(ERROR_MESSAGE, ex.getMessage());
             return renderWorkPlanForm(id, authentication, model);
         }
     }
 
     private String renderWorkPlanForm(Long id, Authentication authentication, Model model) {
         OfferStudent enrollment = studentOfferService.getEnrollment(id, authentication.getName());
-        model.addAttribute("enrollment", enrollment);
-        model.addAttribute("professors", studentOfferService.listProfessors());
-        return "aluno/offers/plano";
+        model.addAttribute(ENROLLMENT, enrollment);
+        model.addAttribute(PROFESSORS, studentOfferService.listProfessors());
+        return VIEW_PLANO;
     }
 
 
     @GetMapping("/{id}/documentacao")
     public String documentationForm(@PathVariable Long id, Authentication authentication, Model model) {
         OfferStudent enrollment = studentOfferService.getEnrollment(id, authentication.getName());
-        model.addAttribute("enrollment", enrollment);
+        model.addAttribute(ENROLLMENT, enrollment);
         if (!model.containsAttribute("documentationForm")) {
             model.addAttribute("documentationForm", new DocumentationForm());
         }
-        return "aluno/offers/documentacao";
+        return VIEW_DOCUMENTACAO;
     }
 
     @PostMapping("/{id}/documentacao")
@@ -120,19 +128,19 @@ public class StudentOfferController {
             RedirectAttributes redirectAttributes
     ) {
         if (bindingResult.hasErrors()) {
-            model.addAttribute("enrollment",
+            model.addAttribute(ENROLLMENT,
                     studentOfferService.getEnrollment(id, authentication.getName()));
-            return "aluno/offers/documentacao";
+            return VIEW_DOCUMENTACAO;
         }
         try {
             studentOfferService.submitDocumentation(id, authentication.getName(), documentationForm);
-            redirectAttributes.addFlashAttribute("successMessage", "Documentação enviada com sucesso.");
-            return "redirect:/aluno/ofertas/" + id;
+            redirectAttributes.addFlashAttribute(SUCCESS_MESSAGE, "Documentação enviada com sucesso.");
+            return REDIRECT_DETALHES + id;
         } catch (IllegalArgumentException ex) {
-            model.addAttribute("errorMessage", ex.getMessage());
-            model.addAttribute("enrollment",
+            model.addAttribute(ERROR_MESSAGE, ex.getMessage());
+            model.addAttribute(ENROLLMENT,
                     studentOfferService.getEnrollment(id, authentication.getName()));
-            return "aluno/offers/documentacao";
+            return VIEW_DOCUMENTACAO;
         }
     }
 
@@ -140,13 +148,13 @@ public class StudentOfferController {
     @GetMapping("/{id}/relatorio")
     public String reportForm(@PathVariable Long id, Authentication authentication, Model model) {
         OfferStudent enrollment = studentOfferService.getEnrollment(id, authentication.getName());
-        model.addAttribute("enrollment", enrollment);
-        model.addAttribute("workPlan", studentOfferService.getWorkPlan(enrollment));
-        model.addAttribute("logs", studentOfferService.getStatusLogs(enrollment));
+        model.addAttribute(ENROLLMENT, enrollment);
+        model.addAttribute(WORK_PLAN, studentOfferService.getWorkPlan(enrollment));
+        model.addAttribute(LOGS, studentOfferService.getStatusLogs(enrollment));
         if (!model.containsAttribute("reportForm")) {
             model.addAttribute("reportForm", new ReportForm());
         }
-        return "aluno/offers/relatorio";
+        return VIEW_RELATORIO;
     }
 
     @PostMapping("/{id}/relatorio")
@@ -163,58 +171,38 @@ public class StudentOfferController {
         }
         try {
             studentOfferService.submitReport(id, authentication.getName(), reportForm);
-            redirectAttributes.addFlashAttribute("successMessage", "Relatório final enviado com sucesso.");
-            return "redirect:/aluno/ofertas/" + id;
+            redirectAttributes.addFlashAttribute(SUCCESS_MESSAGE, "Relatório final enviado com sucesso.");
+            return REDIRECT_DETALHES + id;
         } catch (IllegalArgumentException ex) {
-            model.addAttribute("errorMessage", ex.getMessage());
+            model.addAttribute(ERROR_MESSAGE, ex.getMessage());
             return renderReportForm(id, authentication, model);
         }
     }
 
     private String renderReportForm(Long id, Authentication authentication, Model model) {
         OfferStudent enrollment = studentOfferService.getEnrollment(id, authentication.getName());
-        model.addAttribute("enrollment", enrollment);
-        model.addAttribute("workPlan", studentOfferService.getWorkPlan(enrollment));
-        model.addAttribute("logs", studentOfferService.getStatusLogs(enrollment));
-        return "aluno/offers/relatorio";
+        model.addAttribute(ENROLLMENT, enrollment);
+        model.addAttribute(WORK_PLAN, studentOfferService.getWorkPlan(enrollment));
+        model.addAttribute(LOGS, studentOfferService.getStatusLogs(enrollment));
+        return VIEW_RELATORIO;
     }
 
 
     @GetMapping("/{id}/plano/arquivo")
     public ResponseEntity<byte[]> downloadWorkPlan(@PathVariable Long id, Authentication authentication) {
         OfferStudent enrollment = studentOfferService.getEnrollment(id, authentication.getName());
-        WorkPlan workPlan = studentOfferService.getWorkPlan(enrollment);
-        if (workPlan == null) {
-            return ResponseEntity.notFound().build();
-        }
-        return pdfResponse(workPlan.getFileName(), storageService.read(workPlan.getFileFid()));
+        return pdfDownload.inline(studentOfferService.getWorkPlan(enrollment));
     }
 
     @GetMapping("/{id}/documentacao/arquivo")
     public ResponseEntity<byte[]> downloadDocumentation(@PathVariable Long id, Authentication authentication) {
         OfferStudent enrollment = studentOfferService.getEnrollment(id, authentication.getName());
-        Documentation documentation = studentOfferService.getDocumentation(enrollment);
-        if (documentation == null) {
-            return ResponseEntity.notFound().build();
-        }
-        return pdfResponse(documentation.getFileName(), storageService.read(documentation.getFileFid()));
+        return pdfDownload.inline(studentOfferService.getDocumentation(enrollment));
     }
 
     @GetMapping("/{id}/relatorio/arquivo")
     public ResponseEntity<byte[]> downloadReport(@PathVariable Long id, Authentication authentication) {
         OfferStudent enrollment = studentOfferService.getEnrollment(id, authentication.getName());
-        Report report = studentOfferService.getReport(enrollment);
-        if (report == null) {
-            return ResponseEntity.notFound().build();
-        }
-        return pdfResponse(report.getFileName(), storageService.read(report.getFileFid()));
-    }
-
-    private ResponseEntity<byte[]> pdfResponse(String fileName, byte[] content) {
-        String safeName = fileName != null ? fileName : "arquivo.pdf";
-        return ResponseEntity.ok()
-                .contentType(MediaType.APPLICATION_PDF)
-                .header(HttpHeaders.CONTENT_DISPOSITION, "inline; filename=\"" + safeName + "\"")
-                .body(content);
+        return pdfDownload.inline(studentOfferService.getReport(enrollment));
     }
 }

@@ -6,9 +6,12 @@ spring:
     basename: messages
 
   servlet:
+    # Folga acima dos 5 MB da regra (AL.02 RN-3): assim um PDF de exatamente
+    # 5 MB cabe junto com os outros campos, e um arquivo maior chega ao
+    # StudentOfferService, que responde "O arquivo deve ter no máximo 5 MB.".
     multipart:
-      max-file-size: 5MB
-      max-request-size: 5MB
+      max-file-size: 10MB
+      max-request-size: 10MB
 
   datasource:
     url: jdbc:postgresql://localhost:5432/pescd

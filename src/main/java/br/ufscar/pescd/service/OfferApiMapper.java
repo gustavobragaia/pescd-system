@@ -20,6 +20,7 @@ import br.ufscar.pescd.entity.StatusChangeLog;
 import br.ufscar.pescd.entity.User;
 import br.ufscar.pescd.entity.WorkPlan;
 import br.ufscar.pescd.enums.GradeOption;
+import br.ufscar.pescd.enums.OfferStatus;
 import br.ufscar.pescd.repository.DocumentationRepository;
 import br.ufscar.pescd.repository.OfferStudentRepository;
 import br.ufscar.pescd.repository.ReportRepository;
@@ -29,6 +30,7 @@ import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.time.LocalDate;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -60,14 +62,15 @@ public class OfferApiMapper {
     }
 
     public OfferSummaryResponse toOfferSummary(Offer offer) {
+        OfferStatus effectiveStatus = offer.getEffectiveStatus(LocalDate.now());
         return new OfferSummaryResponse(
                 offer.getId(),
                 offer.getName(),
                 offer.getSemester(),
                 offer.getStartDate(),
                 offer.getEndDate(),
-                offer.getStatus(),
-                offer.getStatus().getDisplayName(),
+                effectiveStatus,
+                effectiveStatus.getDisplayName(),
                 offer.getCreatedAt(),
                 offer.getClosureRequestedAt(),
                 offer.getClosedAt(),
@@ -225,7 +228,8 @@ public class OfferApiMapper {
                 plan.getContentType(),
                 plan.getSubmittedAt(),
                 plan.getSupervisorParecer(),
-                plan.getSupervisorApprovedAt()
+                plan.getSupervisorApprovedAt(),
+                plan.getSupervisorRejectedAt()
         );
     }
 
@@ -241,6 +245,7 @@ public class OfferApiMapper {
                 report.getSupervisorNotaSugestao(),
                 report.getSupervisorNotaSugestao() != null ? report.getSupervisorNotaSugestao().getDisplayName() : null,
                 report.getSupervisorApprovedAt(),
+                report.getSupervisorRejectedAt(),
                 report.getResponsavelParecer(),
                 report.getResponsavelFrequencia(),
                 report.getResponsavelNota(),

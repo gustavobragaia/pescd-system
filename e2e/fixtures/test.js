@@ -6,6 +6,7 @@ import { ResponsavelEnrollmentPage } from '../pages/ResponsavelEnrollmentPage.js
 import { ResponsavelCloseOfferPage } from '../pages/ResponsavelCloseOfferPage.js';
 import { ResponsavelOfferDetailsPage } from '../pages/ResponsavelOfferDetailsPage.js';
 import { USERS } from './users.js';
+import { createOfferWithNewStudent } from './api.js';
 
 export const test = base.extend({
   loginPage: async ({ page }, use) => {
@@ -42,6 +43,15 @@ export const test = base.extend({
       await loginPage.login(username, user.password);
       await page.waitForURL(user.home);
     });
+  },
+
+  // Aluno novo inscrito numa oferta em andamento, já logado na tela dele.
+  enrolledStudent: async ({ page, loginPage }, use) => {
+    const data = await createOfferWithNewStudent();
+    await loginPage.goto();
+    await loginPage.login(data.username, data.password);
+    await page.waitForURL('/aluno/ofertas');
+    await use(data);
   },
 });
 

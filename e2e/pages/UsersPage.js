@@ -28,6 +28,7 @@ export class UsersPage extends BasePage {
   async editRow(username, fullName) {
     const row = this.rowFor(username);
     await row.getByRole('button', { name: 'Editar' }).click();
+    await this.rowFor(username).getByRole('button', { name: 'Editar' }).click();
     await this.formCard.locator('input').nth(0).fill(fullName);
     await this.formCard.getByRole('button', { name: 'Salvar' }).click();
   }
