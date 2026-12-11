@@ -33,7 +33,17 @@ Cada integrante descreve abaixo como usou ferramentas de IA nas suas tarefas
 
 #### Anderson Soares
 
-_A preencher pelo integrante._
+Utilizei ferramentas de IA como apoio ao desenvolvimento do projeto, distribuindo as atividades entre o **ChatGPT** e o **GitHub Copilot**.
+
+- **Entendimento do projeto:** Utilizei o GitHub Copilot para explorar o repositório, compreender a arquitetura, identificar o funcionamento dos módulos e entender as regras de negócio implementadas.
+
+- **Geração de testes:** Utilizei o ChatGPT para analisar o código existente e gerar testes de unidade a partir das implementações. Os testes gerados foram revisados, ajustados e executados para verificar seu comportamento e garantir que correspondessem aos requisitos do projeto.
+
+- **Desenvolvimento e correção de código:** O GitHub Copilot foi utilizado como principal ferramenta de apoio à implementação das tarefas, identificação de problemas, sugestões de melhorias e correções no código.
+
+- **Documentação e organização:** Utilizei o ChatGPT para auxiliar na elaboração da documentação, redação de descrições de issues e pull requests e correção de mensagens de commits e nomes de branches, buscando manter a padronização e a clareza do repositório.
+
+Em todas as atividades, as sugestões geradas pelas ferramentas foram acompanhadas e revisadas, cabendo a mim validar as alterações, executar os testes e decidir quais sugestões seriam incorporadas ao projeto.
 
 #### Caio Miyaji
 
