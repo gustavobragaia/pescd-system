@@ -56,6 +56,9 @@ export default function OfferDetailsPage() {
   }
 
   async function closeOffer() {
+    if (!window.confirm('Confirmar o encerramento desta oferta? Os créditos serão atribuídos aos alunos e a oferta será concluída.')) {
+      return;
+    }
     setError(''); setMessage(''); setBusy(true);
     try {
       const preview = await api.get(`${base}/close`);
