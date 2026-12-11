@@ -97,6 +97,31 @@ class OfferApiMapperTest {
     }
 
     @Test
+    void toOfferSummaryMarcaOfertaVencidaQuandoDataDeFimJaPassou() {
+        Offer offer = offer(3L, "Oferta vencida");
+        offer.setEndDate(LocalDate.now().minusDays(1));
+        when(offerStudentRepository.countByOffer(offer)).thenReturn(0L);
+
+        OfferSummaryResponse response = mapper.toOfferSummary(offer);
+
+        assertThat(response.status()).isEqualTo(OfferStatus.EM_ATRASO);
+        assertThat(response.statusLabel()).isEqualTo("Em atraso");
+    }
+
+    @Test
+    void toOfferSummaryPreservaOfertaConcluidaDepoisDaDataDeFim() {
+        Offer offer = offer(3L, "Oferta concluída");
+        offer.setEndDate(LocalDate.now().minusDays(1));
+        offer.setStatus(OfferStatus.CONCLUIDA);
+        when(offerStudentRepository.countByOffer(offer)).thenReturn(0L);
+
+        OfferSummaryResponse response = mapper.toOfferSummary(offer);
+
+        assertThat(response.status()).isEqualTo(OfferStatus.CONCLUIDA);
+        assertThat(response.statusLabel()).isEqualTo("Concluída");
+    }
+
+    @Test
     void toOfferStudentSummaryPriorizaReportComoConclusaoFinal() {
         OfferStudent enrollment = enrollment();
         Report report = new Report();

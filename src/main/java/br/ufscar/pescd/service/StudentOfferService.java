@@ -19,11 +19,13 @@ import org.springframework.web.multipart.MultipartFile;
 import java.io.IOException;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.util.List;
 
 @Service
 public class StudentOfferService {
 
+    private static final ZoneId APPLICATION_ZONE = ZoneId.of("America/Sao_Paulo");
     private static final long MAX_FILE_SIZE = 5L * 1024 * 1024;
 
     private final OfferStudentRepository offerStudentRepository;
@@ -222,7 +224,7 @@ public class StudentOfferService {
         storageService.delete(report.getFileFid());
         report.setOfferStudent(enrollment);
         report.setFrequency(form.getFrequency());
-        report.setSubmittedAt(LocalDateTime.now());
+        report.setSubmittedAt(LocalDateTime.now(APPLICATION_ZONE));
         report.setFileName(form.getFile().getOriginalFilename());
         report.setContentType(form.getFile().getContentType());
         report.setFileFid(storageService.store(content, form.getFile().getOriginalFilename(),
@@ -245,7 +247,7 @@ public class StudentOfferService {
     }
 
     private void requireOfferInProgress(OfferStudent enrollment) {
-        OfferStatus effectiveStatus = enrollment.getOffer().getEffectiveStatus(LocalDate.now());
+        OfferStatus effectiveStatus = enrollment.getOffer().getEffectiveStatus(LocalDate.now(APPLICATION_ZONE));
         if (effectiveStatus != OfferStatus.EM_ANDAMENTO) {
             throw new IllegalArgumentException("Esta ação só é permitida em ofertas em andamento.");
         }
