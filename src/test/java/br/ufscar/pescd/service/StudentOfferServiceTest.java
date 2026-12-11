@@ -36,6 +36,7 @@ import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -277,8 +278,31 @@ class StudentOfferServiceTest {
         verify(workPlanRepository, never()).save(any());
     }
 
+    @Test
+    void reenviarPlanoDepoisDaReprovacaoLimpaODecisaoAnteriorEVoltaParaPlanoEnviado() {
+        enrollment.setStatus(StudentOfferStatus.PLANO_REPROVADO);
+        givenEnrollmentExists();
+        when(userRepository.findById(SUPERVISOR_ID)).thenReturn(Optional.of(professor));
+        WorkPlan existing = new WorkPlan();
+        existing.setFileFid("1,antigo");
+        existing.setSupervisorParecer("Faltou o cronograma.");
+        existing.setSupervisorRejectedAt(LocalDateTime.now());
+        when(workPlanRepository.findByOfferStudent(enrollment)).thenReturn(Optional.of(existing));
+        when(storageService.store(any(), anyString(), anyString())).thenReturn("3,novo");
+
+        service.submitWorkPlan(ENROLLMENT_ID, USERNAME, workPlanForm(pdf("plano.pdf", 10)));
+
+        assertThat(existing.getSupervisorParecer()).isNull();
+        assertThat(existing.getSupervisorRejectedAt()).isNull();
+        assertThat(existing.getFileFid()).isEqualTo("3,novo");
+        assertThat(enrollment.getStatus()).isEqualTo(StudentOfferStatus.PLANO_ENVIADO);
+        assertStatusLogged(StudentOfferStatus.PLANO_REPROVADO, StudentOfferStatus.PLANO_ENVIADO,
+                "Plano de trabalho enviado");
+    }
+
     @ParameterizedTest
-    @EnumSource(value = StudentOfferStatus.class, names = "NAO_ENVIADO", mode = EnumSource.Mode.EXCLUDE)
+    @EnumSource(value = StudentOfferStatus.class, names = {"NAO_ENVIADO", "PLANO_REPROVADO"},
+            mode = EnumSource.Mode.EXCLUDE)
     void enviarPlanoComStatusDiferenteDeNaoEnviadoLancaExcecao(StudentOfferStatus status) {
         enrollment.setStatus(status);
         givenEnrollmentExists();
@@ -444,8 +468,28 @@ class StudentOfferServiceTest {
         assertThat(ex.getMessage()).isEqualTo("Esta ação só é permitida em ofertas em andamento.");
     }
 
+    @Test
+    void reenviarDocumentacaoDevolvidaLimpaOParecerEVoltaParaDocumentacaoEnviada() {
+        enrollment.setStatus(StudentOfferStatus.DOCUMENTACAO_DEVOLVIDA);
+        givenEnrollmentExists();
+        Documentation existing = new Documentation();
+        existing.setFileFid("1,antigo");
+        existing.setResponsavelParecer("Falta a assinatura do coordenador.");
+        when(documentationRepository.findByOfferStudent(enrollment)).thenReturn(Optional.of(existing));
+        when(storageService.store(any(), anyString(), anyString())).thenReturn("4,novo");
+
+        service.submitDocumentation(ENROLLMENT_ID, USERNAME, documentationForm(pdf("doc.pdf", 10)));
+
+        assertThat(existing.getResponsavelParecer()).isNull();
+        assertThat(existing.getFileFid()).isEqualTo("4,novo");
+        assertThat(enrollment.getStatus()).isEqualTo(StudentOfferStatus.DOCUMENTACAO_ENVIADA);
+        assertStatusLogged(StudentOfferStatus.DOCUMENTACAO_DEVOLVIDA, StudentOfferStatus.DOCUMENTACAO_ENVIADA,
+                "Documentação enviada");
+    }
+
     @ParameterizedTest
-    @EnumSource(value = StudentOfferStatus.class, names = "NAO_ENVIADO", mode = EnumSource.Mode.EXCLUDE)
+    @EnumSource(value = StudentOfferStatus.class, names = {"NAO_ENVIADO", "DOCUMENTACAO_DEVOLVIDA"},
+            mode = EnumSource.Mode.EXCLUDE)
     void enviarDocumentacaoComStatusDiferenteDeNaoEnviadoLancaExcecao(StudentOfferStatus status) {
         enrollment.setStatus(status);
         givenEnrollmentExists();
