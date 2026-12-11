@@ -17,6 +17,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
+import java.time.LocalDate;
 import java.util.List;
 
 @Service
@@ -235,7 +236,8 @@ public class StudentOfferService {
     }
 
     private void requireOfferInProgress(OfferStudent enrollment) {
-        if (enrollment.getOffer().getStatus() != OfferStatus.EM_ANDAMENTO) {
+        OfferStatus effectiveStatus = enrollment.getOffer().getEffectiveStatus(LocalDate.now());
+        if (effectiveStatus != OfferStatus.EM_ANDAMENTO) {
             throw new IllegalArgumentException("Esta ação só é permitida em ofertas em andamento.");
         }
     }
