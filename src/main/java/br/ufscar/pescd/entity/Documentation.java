@@ -2,6 +2,7 @@ package br.ufscar.pescd.entity;
 
 import br.ufscar.pescd.enums.GradeOption;
 import jakarta.persistence.*;
+import br.ufscar.pescd.storage.StoredFile;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -15,7 +16,7 @@ import java.time.LocalDateTime;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-public class Documentation {
+public class Documentation implements StoredFile {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

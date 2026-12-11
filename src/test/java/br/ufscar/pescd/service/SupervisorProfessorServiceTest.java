@@ -1,6 +1,7 @@
 package br.ufscar.pescd.service;
 
 import br.ufscar.pescd.dto.ApprovePlanFormDTO;
+import br.ufscar.pescd.dto.RejectReportFormDTO;
 import br.ufscar.pescd.dto.ApproveReportFormDTO;
 import br.ufscar.pescd.dto.OfferDetailsResponse;
 import br.ufscar.pescd.dto.OfferStudentDetailsResponse;
@@ -33,6 +34,7 @@ import org.springframework.security.access.AccessDeniedException;
 
 import java.util.List;
 import java.util.Optional;
+import java.time.LocalDateTime;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -386,5 +388,142 @@ class SupervisorProfessorServiceTest {
         offer.setId(id);
         offer.setSemester(semester);
         return offer;
+    }
+
+    @Test
+    void reprovarPlanoEnviadoSalvaParecerEMudaStatusParaPlanoReprovado() {
+        enrollment.setStatus(StudentOfferStatus.PLANO_ENVIADO);
+        givenEnrollmentExists();
+        WorkPlan plan = new WorkPlan();
+        when(workPlanRepository.findByOfferStudent(enrollment)).thenReturn(Optional.of(plan));
+
+        service.rejectPlan(OFFER_ID, STUDENT_ID, supervisor, "Refaça a metodologia.");
+
+        assertThat(plan.getSupervisorParecer()).isEqualTo("Refaça a metodologia.");
+        assertThat(plan.getSupervisorRejectedAt()).isNotNull();
+        assertThat(plan.getSupervisorApprovedAt()).isNull();
+        assertThat(enrollment.getStatus()).isEqualTo(StudentOfferStatus.PLANO_REPROVADO);
+        assertStatusLogged(StudentOfferStatus.PLANO_ENVIADO, StudentOfferStatus.PLANO_REPROVADO,
+                "Plano de trabalho reprovado pelo professor supervisor");
+    }
+
+    @Test
+    void reprovarPlanoPelaApiRetornaResumoComStatusReprovado() {
+        enrollment.setStatus(StudentOfferStatus.PLANO_ENVIADO);
+        givenEnrollmentExists();
+        WorkPlan plan = new WorkPlan();
+        when(workPlanRepository.findByOfferStudent(enrollment)).thenReturn(Optional.of(plan));
+        OfferStudentSummaryResponse response = mock(OfferStudentSummaryResponse.class);
+        when(offerApiMapper.toOfferStudentSummary(enrollment)).thenReturn(response);
+        ApprovePlanFormDTO form = new ApprovePlanFormDTO();
+        form.setParecer("Corrigir objetivos.");
+
+        OfferStudentSummaryResponse result = service.rejectPlanForApi(OFFER_ID, STUDENT_ID, supervisor, form);
+
+        assertThat(result).isSameAs(response);
+        assertThat(enrollment.getStatus()).isEqualTo(StudentOfferStatus.PLANO_REPROVADO);
+        assertThat(plan.getSupervisorParecer()).isEqualTo("Corrigir objetivos.");
+    }
+
+    // Mud3 — reprovar relatório
+
+    @Test
+    void reprovarRelatorioEnviadoSalvaParecerETimestampEMudaStatusParaRelatorioReprovado() {
+        enrollment.setStatus(StudentOfferStatus.RELATORIO_ENVIADO);
+        givenEnrollmentExists();
+        Report report = new Report();
+        report.setFrequency(90);
+        when(reportRepository.findByOfferStudent(enrollment)).thenReturn(Optional.of(report));
+
+        service.rejectReport(OFFER_ID, STUDENT_ID, supervisor, "Faltou a análise das aulas.");
+
+        assertThat(report.getSupervisorParecer()).isEqualTo("Faltou a análise das aulas.");
+        assertThat(report.getSupervisorRejectedAt()).isNotNull();
+        assertThat(report.getSupervisorApprovedAt()).isNull();
+        assertThat(report.getSupervisorFrequencia()).isNull();
+        assertThat(report.getSupervisorNotaSugestao()).isNull();
+        assertThat(report.getFrequency()).isEqualTo(90);
+        verify(reportRepository).save(report);
+        assertThat(enrollment.getStatus()).isEqualTo(StudentOfferStatus.RELATORIO_REPROVADO);
+        verify(offerStudentRepository).save(enrollment);
+        assertStatusLogged(StudentOfferStatus.RELATORIO_ENVIADO, StudentOfferStatus.RELATORIO_REPROVADO,
+                "Relatório final reprovado pelo professor supervisor");
+    }
+
+    @ParameterizedTest
+    @EnumSource(value = StudentOfferStatus.class, names = "RELATORIO_ENVIADO", mode = EnumSource.Mode.EXCLUDE)
+    void reprovarRelatorioComStatusDiferenteDeRelatorioEnviadoLancaExcecao(StudentOfferStatus status) {
+        enrollment.setStatus(status);
+        givenEnrollmentExists();
+
+        IllegalArgumentException ex = assertThrows(IllegalArgumentException.class,
+                () -> service.rejectReport(OFFER_ID, STUDENT_ID, supervisor, "Parecer"));
+
+        assertThat(ex.getMessage())
+                .isEqualTo("Ação indisponível: o status atual é \"" + status.getDisplayName() + "\".");
+        assertThat(enrollment.getStatus()).isEqualTo(status);
+        verify(reportRepository, never()).save(any());
+        verify(statusChangeLogRepository, never()).save(any());
+        verify(offerStudentRepository, never()).save(any());
+    }
+
+    @Test
+    void reprovarRelatorioSemRelatorioCadastradoLancaExcecaoENaoMudaStatus() {
+        enrollment.setStatus(StudentOfferStatus.RELATORIO_ENVIADO);
+        givenEnrollmentExists();
+        when(reportRepository.findByOfferStudent(enrollment)).thenReturn(Optional.empty());
+
+        IllegalArgumentException ex = assertThrows(IllegalArgumentException.class,
+                () -> service.rejectReport(OFFER_ID, STUDENT_ID, supervisor, "Parecer"));
+
+        assertThat(ex.getMessage()).isEqualTo("Relatório não encontrado.");
+        assertThat(enrollment.getStatus()).isEqualTo(StudentOfferStatus.RELATORIO_ENVIADO);
+        verify(statusChangeLogRepository, never()).save(any());
+    }
+
+    @Test
+    void reprovarRelatorioDeAlunoDeOutroSupervisorTemAcessoNegadoENaoMudaStatus() {
+        enrollment.setStatus(StudentOfferStatus.RELATORIO_ENVIADO);
+        givenEnrollmentExists();
+        User outroProfessor = user(11L, "mnaldi");
+
+        assertThrows(AccessDeniedException.class,
+                () -> service.rejectReport(OFFER_ID, STUDENT_ID, outroProfessor, "Parecer"));
+
+        assertThat(enrollment.getStatus()).isEqualTo(StudentOfferStatus.RELATORIO_ENVIADO);
+        verify(reportRepository, never()).save(any());
+        verify(statusChangeLogRepository, never()).save(any());
+    }
+
+    @Test
+    void aprovarRelatorioDepoisDeUmaReprovacaoLimpaODataDaReprovacao() {
+        enrollment.setStatus(StudentOfferStatus.RELATORIO_ENVIADO);
+        givenEnrollmentExists();
+        Report report = new Report();
+        report.setSupervisorRejectedAt(LocalDateTime.of(2026, 11, 20, 10, 0));
+        when(reportRepository.findByOfferStudent(enrollment)).thenReturn(Optional.of(report));
+
+        service.approveReport(OFFER_ID, STUDENT_ID, supervisor, reportForm("Agora está completo.", 90, GradeOption.A));
+
+        assertThat(report.getSupervisorRejectedAt()).isNull();
+        assertThat(report.getSupervisorApprovedAt()).isNotNull();
+    }
+
+    @Test
+    void reprovarRelatorioPelaApiUsaOParecerDoFormularioERetornaOResumoDaInscricao() {
+        enrollment.setStatus(StudentOfferStatus.RELATORIO_ENVIADO);
+        givenEnrollmentExists();
+        Report report = new Report();
+        when(reportRepository.findByOfferStudent(enrollment)).thenReturn(Optional.of(report));
+        OfferStudentSummaryResponse response = mock(OfferStudentSummaryResponse.class);
+        when(offerApiMapper.toOfferStudentSummary(enrollment)).thenReturn(response);
+        RejectReportFormDTO form = new RejectReportFormDTO();
+        form.setParecer("Incluir as atividades de novembro.");
+
+        OfferStudentSummaryResponse result = service.rejectReportForApi(OFFER_ID, STUDENT_ID, supervisor, form);
+
+        assertThat(result).isSameAs(response);
+        assertThat(report.getSupervisorParecer()).isEqualTo("Incluir as atividades de novembro.");
+        assertThat(enrollment.getStatus()).isEqualTo(StudentOfferStatus.RELATORIO_REPROVADO);
     }
 }

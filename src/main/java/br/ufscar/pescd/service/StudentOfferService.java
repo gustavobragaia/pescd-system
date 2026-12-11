@@ -17,6 +17,8 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Service
@@ -141,7 +143,12 @@ public class StudentOfferService {
     public void submitWorkPlan(Long offerStudentId, String username, WorkPlanForm form) {
         OfferStudent enrollment = getEnrollment(offerStudentId, username);
         requireOfferInProgress(enrollment);
-        requireStatus(enrollment, StudentOfferStatus.NAO_ENVIADO);
+        if (enrollment.getStatus() != StudentOfferStatus.NAO_ENVIADO
+                && enrollment.getStatus() != StudentOfferStatus.PLANO_REPROVADO) {
+            throw new IllegalArgumentException(
+                    "Ação indisponível: o status atual é \""
+                    + enrollment.getStatus().getDisplayName() + "\".");
+        }
 
         User supervisor = userRepository.findById(form.getSupervisorId())
                 .filter(user -> user.getRole() == UserRole.PROFESSOR)
@@ -157,6 +164,9 @@ public class StudentOfferService {
         workPlan.setDisciplineCourse(form.getDisciplineCourse());
         workPlan.setFileName(form.getFile().getOriginalFilename());
         workPlan.setContentType(form.getFile().getContentType());
+        workPlan.setSupervisorParecer(null);
+        workPlan.setSupervisorApprovedAt(null);
+        workPlan.setSupervisorRejectedAt(null);
         workPlan.setFileFid(storageService.store(content, form.getFile().getOriginalFilename(),
                 form.getFile().getContentType()));
         workPlanRepository.save(workPlan);
@@ -169,7 +179,9 @@ public class StudentOfferService {
     public void submitDocumentation(Long offerStudentId, String username, DocumentationForm form) {
         OfferStudent enrollment = getEnrollment(offerStudentId, username);
         requireOfferInProgress(enrollment);
-        requireStatus(enrollment, StudentOfferStatus.NAO_ENVIADO);
+        if (enrollment.getStatus() != StudentOfferStatus.DOCUMENTACAO_DEVOLVIDA) {
+            requireStatus(enrollment, StudentOfferStatus.NAO_ENVIADO);
+        }
 
         byte[] content = readPdf(form.getFile());
 
@@ -177,6 +189,7 @@ public class StudentOfferService {
                 .orElseGet(Documentation::new);
         storageService.delete(documentation.getFileFid());
         documentation.setOfferStudent(enrollment);
+        documentation.setResponsavelParecer(null);
         documentation.setInstitutionName(form.getInstitutionName());
         documentation.setDisciplineName(form.getDisciplineName());
         documentation.setDisciplineCourse(form.getDisciplineCourse());
@@ -194,14 +207,22 @@ public class StudentOfferService {
     public void submitReport(Long offerStudentId, String username, ReportForm form) {
         OfferStudent enrollment = getEnrollment(offerStudentId, username);
         requireOfferInProgress(enrollment);
-        requireStatus(enrollment, StudentOfferStatus.PLANO_APROVADO);
+        if (enrollment.getStatus() != StudentOfferStatus.PLANO_APROVADO
+                && enrollment.getStatus() != StudentOfferStatus.RELATORIO_REPROVADO) {
+            throw new IllegalArgumentException(
+                    "Ação indisponível: o status atual é \""
+                    + enrollment.getStatus().getDisplayName() + "\".");
+        }
 
         byte[] content = readPdf(form.getFile());
 
         Report report = reportRepository.findByOfferStudent(enrollment).orElseGet(Report::new);
+        report.setSupervisorParecer(null);
+        report.setSupervisorRejectedAt(null);
         storageService.delete(report.getFileFid());
         report.setOfferStudent(enrollment);
         report.setFrequency(form.getFrequency());
+        report.setSubmittedAt(LocalDateTime.now());
         report.setFileName(form.getFile().getOriginalFilename());
         report.setContentType(form.getFile().getContentType());
         report.setFileFid(storageService.store(content, form.getFile().getOriginalFilename(),
@@ -224,7 +245,8 @@ public class StudentOfferService {
     }
 
     private void requireOfferInProgress(OfferStudent enrollment) {
-        if (enrollment.getOffer().getStatus() != OfferStatus.EM_ANDAMENTO) {
+        OfferStatus effectiveStatus = enrollment.getOffer().getEffectiveStatus(LocalDate.now());
+        if (effectiveStatus != OfferStatus.EM_ANDAMENTO) {
             throw new IllegalArgumentException("Esta ação só é permitida em ofertas em andamento.");
         }
     }
@@ -232,7 +254,8 @@ public class StudentOfferService {
     private void requireStatus(OfferStudent enrollment, StudentOfferStatus expected) {
         if (enrollment.getStatus() != expected) {
             throw new IllegalArgumentException(
-                    "Ação indisponível: o status atual é \"" + enrollment.getStatus().getDisplayName() + "\".");
+                    "Ação indisponível: o status atual é \""
+                    + enrollment.getStatus().getDisplayName() + "\".");
         }
     }
 
