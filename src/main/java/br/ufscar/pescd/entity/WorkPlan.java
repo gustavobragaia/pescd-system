@@ -1,6 +1,7 @@
 package br.ufscar.pescd.entity;
 
 import jakarta.persistence.*;
+import br.ufscar.pescd.storage.StoredFile;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -14,7 +15,7 @@ import java.time.LocalDateTime;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-public class WorkPlan {
+public class WorkPlan implements StoredFile {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

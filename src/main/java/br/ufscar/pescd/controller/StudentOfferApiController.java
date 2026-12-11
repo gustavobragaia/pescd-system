@@ -6,12 +6,9 @@ import br.ufscar.pescd.dto.StudentEnrollmentDetailsResponse;
 import br.ufscar.pescd.dto.StudentOfferSummaryResponse;
 import br.ufscar.pescd.dto.UserSummaryResponse;
 import br.ufscar.pescd.dto.WorkPlanForm;
-import br.ufscar.pescd.entity.Documentation;
 import br.ufscar.pescd.entity.OfferStudent;
-import br.ufscar.pescd.entity.Report;
-import br.ufscar.pescd.entity.WorkPlan;
 import br.ufscar.pescd.service.StudentOfferService;
-import br.ufscar.pescd.storage.SeaweedFsStorageService;
+import br.ufscar.pescd.storage.PdfDownload;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -20,8 +17,6 @@ import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
-import org.springframework.http.HttpHeaders;
-import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -40,14 +35,14 @@ import java.util.List;
 public class StudentOfferApiController {
 
     private final StudentOfferService studentOfferService;
-    private final SeaweedFsStorageService storageService;
+    private final PdfDownload pdfDownload;
 
     public StudentOfferApiController(
             StudentOfferService studentOfferService,
-            SeaweedFsStorageService storageService
+            PdfDownload pdfDownload
     ) {
         this.studentOfferService = studentOfferService;
-        this.storageService = storageService;
+        this.pdfDownload = pdfDownload;
     }
 
     @GetMapping
@@ -111,11 +106,7 @@ public class StudentOfferApiController {
     })
     public ResponseEntity<byte[]> downloadWorkPlan(@PathVariable Long id, Authentication authentication) {
         OfferStudent enrollment = studentOfferService.getEnrollment(id, authentication.getName());
-        WorkPlan workPlan = studentOfferService.getWorkPlan(enrollment);
-        if (workPlan == null) {
-            return ResponseEntity.notFound().build();
-        }
-        return pdfResponse(workPlan.getFileName(), storageService.read(workPlan.getFileFid()));
+        return pdfDownload.inline(studentOfferService.getWorkPlan(enrollment));
     }
 
     @GetMapping("/{id}/documentacao/arquivo")
@@ -128,11 +119,7 @@ public class StudentOfferApiController {
     })
     public ResponseEntity<byte[]> downloadDocumentation(@PathVariable Long id, Authentication authentication) {
         OfferStudent enrollment = studentOfferService.getEnrollment(id, authentication.getName());
-        Documentation documentation = studentOfferService.getDocumentation(enrollment);
-        if (documentation == null) {
-            return ResponseEntity.notFound().build();
-        }
-        return pdfResponse(documentation.getFileName(), storageService.read(documentation.getFileFid()));
+        return pdfDownload.inline(studentOfferService.getDocumentation(enrollment));
     }
 
     @GetMapping("/{id}/relatorio/arquivo")
@@ -145,18 +132,6 @@ public class StudentOfferApiController {
     })
     public ResponseEntity<byte[]> downloadReport(@PathVariable Long id, Authentication authentication) {
         OfferStudent enrollment = studentOfferService.getEnrollment(id, authentication.getName());
-        Report report = studentOfferService.getReport(enrollment);
-        if (report == null) {
-            return ResponseEntity.notFound().build();
-        }
-        return pdfResponse(report.getFileName(), storageService.read(report.getFileFid()));
-    }
-
-    private ResponseEntity<byte[]> pdfResponse(String fileName, byte[] content) {
-        String safeName = fileName != null ? fileName : "arquivo.pdf";
-        return ResponseEntity.ok()
-                .contentType(MediaType.APPLICATION_PDF)
-                .header(HttpHeaders.CONTENT_DISPOSITION, "inline; filename=\"" + safeName + "\"")
-                .body(content);
+        return pdfDownload.inline(studentOfferService.getReport(enrollment));
     }
 }
