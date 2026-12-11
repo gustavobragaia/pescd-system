@@ -1,10 +1,15 @@
 import { test as base, expect } from '@playwright/test';
 import { LoginPage } from '../pages/LoginPage.js';
+import { UsersPage } from '../pages/UsersPage.js';
 import { USERS } from './users.js';
 
 export const test = base.extend({
   loginPage: async ({ page }, use) => {
     await use(new LoginPage(page));
+  },
+
+  usersPage: async ({ page }, use) => {
+    await use(new UsersPage(page));
   },
 
   loginAs: async ({ page, loginPage }, use) => {

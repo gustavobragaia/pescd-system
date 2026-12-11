@@ -54,6 +54,9 @@ public class WorkPlan implements StoredFile {
     /** Timestamp da aprovação pelo supervisor (PS.02). */
     private LocalDateTime supervisorApprovedAt;
 
+    /** Timestamp da reprovação pelo supervisor (Mud2). */
+    private LocalDateTime supervisorRejectedAt;
+
     @PrePersist
     protected void onCreate() {
         this.submittedAt = LocalDateTime.now();

@@ -20,6 +20,8 @@ import java.util.List;
 @RequestMapping("/secretary/offers")
 public class SecretaryOfferController {
 
+    private static final String SUCCESS_MESSAGE = "successMessage";
+
     private final SecretaryOfferService secretaryOfferService;
 
     public SecretaryOfferController(SecretaryOfferService secretaryOfferService) {
@@ -61,7 +63,7 @@ public class SecretaryOfferController {
         }
 
         secretaryOfferService.createOffer(offerForm, authentication.getName());
-        redirectAttributes.addFlashAttribute("successMessage", "Oferta criada com sucesso.");
+        redirectAttributes.addFlashAttribute(SUCCESS_MESSAGE, "Oferta criada com sucesso.");
         return "redirect:/secretary/offers";
     }
 
@@ -105,7 +107,7 @@ public class SecretaryOfferController {
 
         try {
             secretaryOfferService.addStudent(id, studentForm);
-            redirectAttributes.addFlashAttribute("successMessage", "Aluno adicionado à oferta.");
+            redirectAttributes.addFlashAttribute(SUCCESS_MESSAGE, "Aluno adicionado à oferta.");
         } catch (IllegalArgumentException ex) {
             redirectAttributes.addFlashAttribute("errorMessage", ex.getMessage());
         }
@@ -120,7 +122,7 @@ public class SecretaryOfferController {
     ) {
         try {
             int enrolled = secretaryOfferService.importStudentsFromCsv(id, file);
-            redirectAttributes.addFlashAttribute("successMessage",
+            redirectAttributes.addFlashAttribute(SUCCESS_MESSAGE,
                     enrolled + " aluno(s) adicionado(s) à oferta a partir do CSV.");
         } catch (IllegalArgumentException ex) {
             redirectAttributes.addFlashAttribute("errorMessage", ex.getMessage());
@@ -157,7 +159,7 @@ public class SecretaryOfferController {
         try {
             secretaryOfferService.closeOffer(id);
             redirectAttributes.addFlashAttribute(
-                    "successMessage",
+                    SUCCESS_MESSAGE,
                     "Oferta encerrada com sucesso."
             );
         } catch (IllegalArgumentException ex) {
