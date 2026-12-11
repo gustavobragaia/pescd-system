@@ -2,6 +2,7 @@
 // das ofertas semeadas (todas já terminaram).
 import { request } from '@playwright/test';
 import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { USERS } from './users.js';
 
 const API_URL = 'http://localhost:8082';
@@ -89,5 +90,6 @@ export async function approveWorkPlan(data, supervisor = 'alevada') {
   await professor.ctx.dispose();
 }
 
-export const PDF = new URL('./files/documento.pdf', import.meta.url).pathname;
-export const NOT_PDF = new URL('./files/documento.txt', import.meta.url).pathname;
+// fileURLToPath em vez de .pathname: no Windows o .pathname vira "/C:/..." e o arquivo não é encontrado.
+export const PDF = fileURLToPath(new URL('./files/documento.pdf', import.meta.url));
+export const NOT_PDF = fileURLToPath(new URL('./files/documento.txt', import.meta.url));
