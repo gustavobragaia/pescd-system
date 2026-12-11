@@ -7,7 +7,7 @@ const ROLES = [
   { value: 'ADMIN', label: 'Administrador' },
   { value: 'SECRETARIO', label: 'Secretário' },
   { value: 'PROFESSOR', label: 'Professor' },
-  { value: 'ALUNO', label: 'Aluno' },
+  // { value: 'ALUNO', label: 'Aluno' },
 ];
 
 const EMPTY = { id: null, fullName: '', email: '', username: '', password: '', role: 'ALUNO' };

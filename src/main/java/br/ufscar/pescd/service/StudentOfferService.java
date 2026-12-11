@@ -141,7 +141,12 @@ public class StudentOfferService {
     public void submitWorkPlan(Long offerStudentId, String username, WorkPlanForm form) {
         OfferStudent enrollment = getEnrollment(offerStudentId, username);
         requireOfferInProgress(enrollment);
-        requireStatus(enrollment, StudentOfferStatus.NAO_ENVIADO);
+        if (enrollment.getStatus() != StudentOfferStatus.NAO_ENVIADO
+                && enrollment.getStatus() != StudentOfferStatus.PLANO_REPROVADO) {
+            throw new IllegalArgumentException(
+                    "Ação indisponível: o status atual é \""
+                    + enrollment.getStatus().getDisplayName() + "\".");
+        }
 
         User supervisor = userRepository.findById(form.getSupervisorId())
                 .filter(user -> user.getRole() == UserRole.PROFESSOR)
@@ -157,6 +162,9 @@ public class StudentOfferService {
         workPlan.setDisciplineCourse(form.getDisciplineCourse());
         workPlan.setFileName(form.getFile().getOriginalFilename());
         workPlan.setContentType(form.getFile().getContentType());
+        workPlan.setSupervisorParecer(null);
+        workPlan.setSupervisorApprovedAt(null);
+        workPlan.setSupervisorRejectedAt(null);
         workPlan.setFileFid(storageService.store(content, form.getFile().getOriginalFilename(),
                 form.getFile().getContentType()));
         workPlanRepository.save(workPlan);
@@ -235,7 +243,8 @@ public class StudentOfferService {
     private void requireStatus(OfferStudent enrollment, StudentOfferStatus expected) {
         if (enrollment.getStatus() != expected) {
             throw new IllegalArgumentException(
-                    "Ação indisponível: o status atual é \"" + enrollment.getStatus().getDisplayName() + "\".");
+                    "Ação indisponível: o status atual é \""
+                    + enrollment.getStatus().getDisplayName() + "\".");
         }
     }
 
